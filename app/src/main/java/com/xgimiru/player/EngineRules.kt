@@ -1,6 +1,7 @@
 package com.xgimiru.player
 
 import androidx.media3.common.PlaybackException
+import com.xgimiru.player.dovi.HdrPolicy
 
 /**
  * Which engine plays a link. Media3 always plays first, libVLC only does what Media3 cannot:
@@ -9,11 +10,14 @@ import androidx.media3.common.PlaybackException
  *  - a file whose container or codec Media3 reports as unsupported (old AVI, RMVB, WMV ...).
  * A fallback happens once per file and the player says so in one line. Pure code, host tested.
  *
- * Dolby Vision does not go to libVLC while Media3 can show it: libVLC shows only the HDR10 base layer (profile 5 has
- * none and comes out green), the same thing Media3 shows without the DV decoder. When the DV decoder (or the DV route
- * of the picture) fails, the file plays again on Media3 without it ([Why.DV_BASE]: profiles 7 and 8 as HDR10, profile
- * 5 through our own render). Only when that try fails too does the picture go to libVLC, as any format Media3 cannot
- * decode.
+ * Dolby Vision never goes to libVLC because of Dolby Vision. What decides is the decoder that failed ([Dv]):
+ *  - the Dolby Vision decoder ([Dv.DECODER]): the file plays again on Media3 without it ([Why.DV_BASE]: profiles 7
+ *    and 8 as their HDR10 base layer on the plain HEVC decoder, profile 5 through our own render). If the picture
+ *    still needs the DV decoder in that try (a profile the plain decoders do not take), the error is shown;
+ *  - profile 5 in our own render ([Dv.PROFILE5]): the error is shown, libVLC would show it green and purple;
+ *  - the plain HEVC decoder playing the HDR10 base layer ([Dv.NONE], also the try without the DV decoder): a real
+ *    decoder failure that is not about Dolby Vision, so libVLC may take it once, as any format Media3 cannot decode.
+ *    libVLC then shows the same HDR10 base layer.
  */
 object EngineRules {
     enum class Kind { MEDIA3, VLC }
@@ -24,10 +28,32 @@ object EngineRules {
     data class Plan(val kind: Kind, val why: Why)
 
     /**
-     * What went wrong in Media3, as far as the engine choice cares. [DV_PICTURE]: the picture of a Dolby Vision file
-     * failed in a way that is a format problem (decoder, container, no decoder for the track).
+     * What went wrong in Media3, as far as the engine choice cares. [DV_PICTURE]: the Dolby Vision decoder failed on
+     * the picture (or Media3 has none for the track). [DV_FINAL]: a Dolby Vision picture no other engine shows better
+     * (profile 5 in our own render): the error is shown.
      */
-    enum class Problem { FORMAT, READ, OTHER, DV_PICTURE }
+    enum class Problem { FORMAT, READ, OTHER, DV_PICTURE, DV_FINAL }
+
+    /** Which decoder shows the picture of the file, as far as Dolby Vision goes. */
+    enum class Dv {
+        /** Not Dolby Vision, or Dolby Vision as its HDR10 base layer on the plain HEVC decoder. */
+        NONE,
+        /** The Dolby Vision decoder. */
+        DECODER,
+        /** Profile 5 through our own render (the plain HEVC decoder plus our colour conversion). */
+        PROFILE5,
+    }
+
+    /** How the picture of a file with the Dolby Vision [plan] is decoded (null: not Dolby Vision). */
+    fun dv(plan: HdrPolicy.Plan?): Dv = when {
+        plan == null -> Dv.NONE
+        plan.route == HdrPolicy.Route.SOFT5 -> Dv.PROFILE5
+        plan.profile > 0 && (plan.route == HdrPolicy.Route.PASS || plan.route == HdrPolicy.Route.DV_EDIT) -> Dv.DECODER
+        else -> Dv.NONE   // STRIP: the HDR10 base layer on the plain HEVC decoder; HEVC_EDIT; plain HEVC
+    }
+
+    /** The format problems: never a pause in the data (a torrent that has not loaded yet). */
+    fun isFormat(problem: Problem) = problem == Problem.FORMAT || problem == Problem.DV_PICTURE || problem == Problem.DV_FINAL
 
     /** Network folders that only libVLC can read. SMB goes through Media3 ([com.xgimiru.player.net.SmbDataSource]). */
     val VLC_ONLY = setOf("nfs", "ftp", "ftps", "sftp")
@@ -55,32 +81,40 @@ object EngineRules {
         if (scheme?.lowercase() in VLC_ONLY) Plan(Kind.VLC, Why.SHARE) else Plan(Kind.MEDIA3, Why.NONE)
 
     /**
-     * [dvPicture]: the file's picture is Dolby Vision and the failing part is not the sound (the renderer's format is a
-     * video one, or Media3 does not say which part failed).
+     * [dv]: how the failing part was decoded ([failing]: [Dv.NONE] when the failing part is the sound). A format
+     * error of the Dolby Vision decoder is [Problem.DV_PICTURE], of profile 5 in our own render [Problem.DV_FINAL].
      */
-    fun problem(errorCode: Int, dvPicture: Boolean = false): Problem = when (errorCode) {
+    fun problem(errorCode: Int, dv: Dv = Dv.NONE): Problem = when (errorCode) {
         PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED -> Problem.FORMAT
-        in FORMAT_CODES -> if (dvPicture) Problem.DV_PICTURE else Problem.FORMAT
+        in FORMAT_CODES -> when (dv) {
+            Dv.NONE -> Problem.FORMAT
+            Dv.DECODER -> Problem.DV_PICTURE
+            Dv.PROFILE5 -> Problem.DV_FINAL
+        }
         in READ_CODES -> Problem.READ
         else -> Problem.OTHER
     }
 
-    /** The failing part of a Dolby Vision file is its picture: [failingMime] is the renderer's format, null unknown. */
-    fun dvPicture(dvFile: Boolean, failingMime: String?): Boolean =
-        dvFile && (failingMime == null || failingMime.startsWith("video/"))
+    /**
+     * The decoder of the failing part: [picture] for the picture, [Dv.NONE] for the sound. [failingMime] is the
+     * failing renderer's format, null when Media3 does not say (then the picture counts).
+     */
+    fun failing(picture: Dv, failingMime: String?): Dv =
+        if (failingMime == null || failingMime.startsWith("video/")) picture else Dv.NONE
 
     /**
      * Media3 failed on a file with [scheme]. Returns the plan for one more try, or null: show the error.
      * Network and DRM errors never switch engines (libVLC would fail the same way and hide the cause).
-     * A Dolby Vision picture gets one more Media3 try without the DV decoder first ([Why.DV_BASE], [currentWhy] says
-     * whether this was it already); libVLC only after that try failed too.
+     * A failing Dolby Vision decoder gets one more Media3 try without it ([Why.DV_BASE]; [currentWhy] says whether
+     * this was it already), never libVLC; [Problem.DV_FINAL] shows the error.
      */
     fun afterError(scheme: String?, problem: Problem, current: Kind, alreadyFellBack: Boolean,
                    currentWhy: Why = Why.NONE): Plan? = when {
         current != Kind.MEDIA3 -> null
-        problem == Problem.DV_PICTURE && currentWhy != Why.DV_BASE -> Plan(Kind.MEDIA3, Why.DV_BASE)
+        problem == Problem.DV_PICTURE -> if (currentWhy != Why.DV_BASE) Plan(Kind.MEDIA3, Why.DV_BASE) else null
+        problem == Problem.DV_FINAL -> null
         alreadyFellBack -> null
-        problem == Problem.FORMAT || problem == Problem.DV_PICTURE -> Plan(Kind.VLC, Why.FORMAT)
+        problem == Problem.FORMAT -> Plan(Kind.VLC, Why.FORMAT)
         problem == Problem.READ && scheme?.lowercase() == "smb" -> Plan(Kind.VLC, Why.SMB_READ)
         else -> null
     }

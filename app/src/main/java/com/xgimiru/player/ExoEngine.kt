@@ -223,10 +223,10 @@ class ExoEngine(private val ctx: Context, private val host: FrameLayout, private
                     }
                 } && tracks.groups.none { g -> g.type == C.TRACK_TYPE_VIDEO && g.isSupported }
                 if (dvOnly) {
-                    // the DV decoder takes no part of this file: once more without it (profile 5 in our own
-                    // render), and only that try's failure is final
+                    // no decoder takes this Dolby Vision picture: once more without the DV decoder (profile 5 in our
+                    // own render), and that try's failure is final (EngineRules)
                     player.stop()
-                    listener.onError(DV5_MESSAGE, if (dvBase) EngineRules.Problem.OTHER else EngineRules.Problem.DV_PICTURE)
+                    listener.onError(DV5_MESSAGE, EngineRules.Problem.DV_PICTURE)
                     return
                 }
                 // no decoder for the picture or for any sound track: Media3 would play black or silent
@@ -235,16 +235,19 @@ class ExoEngine(private val ctx: Context, private val host: FrameLayout, private
                 if (tracks.groups.isNotEmpty() && EngineRules.tracksUnsupported(has(C.TRACK_TYPE_VIDEO), videoOk,
                         has(C.TRACK_TYPE_AUDIO), tracks.isTypeSupported(C.TRACK_TYPE_AUDIO, true))) {
                     player.stop()
-                    val dv = has(C.TRACK_TYPE_VIDEO) && !videoOk && dovi.plan != null
-                    listener.onError(Str.s(R.string.engine_format_not_supported), if (dv) EngineRules.Problem.DV_PICTURE else EngineRules.Problem.FORMAT)
+                    // the picture's decoder decides: the Dolby Vision one is tried again without it, never libVLC
+                    val dv = if (has(C.TRACK_TYPE_VIDEO) && !videoOk) EngineRules.dv(dovi.plan) else EngineRules.Dv.NONE
+                    listener.onError(Str.s(R.string.engine_format_not_supported),
+                        EngineRules.problem(PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED, dv))
                     return
                 }
                 listener.onTracksChanged()
             }
             override fun onPlayerError(e: PlaybackException) {
-                // a Dolby Vision file whose picture failed gets one more Media3 try without the DV decoder, not libVLC
+                // the decoder that failed decides: the Dolby Vision one gets one more Media3 try without it, never
+                // libVLC; the plain HEVC decoder of the HDR10 base layer keeps the usual libVLC fallback (EngineRules)
                 val failing = (e as? ExoPlaybackException)?.takeIf { it.type == ExoPlaybackException.TYPE_RENDERER }?.rendererFormat
-                val dv = EngineRules.dvPicture(dovi.plan != null, failing?.sampleMimeType ?: failing?.containerMimeType)
+                val dv = EngineRules.failing(EngineRules.dv(dovi.plan), failing?.sampleMimeType ?: failing?.containerMimeType)
                 listener.onError(describe(e), EngineRules.problem(e.errorCode, dv))
             }
         })

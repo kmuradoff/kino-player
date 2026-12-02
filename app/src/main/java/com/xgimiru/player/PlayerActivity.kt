@@ -457,8 +457,7 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
             play(index, engine?.position ?: 0L, keep())
             return
         }
-        if (item != null && TorrServe.isTorrServe(item.uri) && problem != EngineRules.Problem.FORMAT
-                && problem != EngineRules.Problem.DV_PICTURE) {
+        if (item != null && TorrServe.isTorrServe(item.uri) && !EngineRules.isFormat(problem)) {
             // торрент не успел подгрузиться (мало сидов, медленная сеть): это не «формат не тот», а пауза
             // в данных. Ждём и продолжаем с того же места, до 5 раз на одну серию.
             if (torrRetryIndex != index) { torrRetryIndex = index; torrRetries = 0 }
