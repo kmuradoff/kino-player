@@ -12,6 +12,7 @@ import org.videolan.libvlc.interfaces.IMedia
 import org.videolan.libvlc.util.VLCVideoLayout
 import java.util.Locale
 import kotlin.math.pow
+import com.xgimiru.player.ui.Str
 
 /** Движок libVLC: играет всё, включая AVI/XviD и сетевые папки. Картинка — на SurfaceView, без OpenGL. */
 class VlcEngine(ctx: Context, private val host: FrameLayout, private val listener: Engine.Listener,
@@ -41,7 +42,7 @@ class VlcEngine(ctx: Context, private val host: FrameLayout, private val listene
                 MediaPlayer.Event.LengthChanged -> length = e.lengthChanged
                 MediaPlayer.Event.ESAdded, MediaPlayer.Event.ESSelected -> listener.onTracksChanged()
                 MediaPlayer.Event.EndReached -> listener.onEnded()
-                MediaPlayer.Event.EncounteredError -> listener.onError("Источник недоступен или формат не поддерживается.", EngineRules.Problem.OTHER)
+                MediaPlayer.Event.EncounteredError -> listener.onError(Str.s(R.string.engine_source_or_format), EngineRules.Problem.OTHER)
             }
         }
     }
@@ -168,7 +169,7 @@ class VlcEngine(ctx: Context, private val host: FrameLayout, private val listene
         val id = player.spuTrack
         if (id < 0) return null
         return mediaTracks().filterIsInstance<IMedia.SubtitleTrack>().firstOrNull { it.id == id }
-            ?.let { Formats.language(it.language) } ?: "вкл"
+            ?.let { Formats.language(it.language) } ?: Str.s(R.string.engine_subtitles_on)
     }
 
     override fun setScale(mode: Int) {

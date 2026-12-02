@@ -18,11 +18,12 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import com.xgimiru.player.ui.Ui
-import com.xgimiru.player.ui.tr
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import com.xgimiru.player.R
+import com.xgimiru.player.ui.Str
 
 /** Фото с телефона во весь экран. «Назад» или Stop с телефона закрывают. */
 class ImageActivity : Activity(), PlayerBridge.Controls {
@@ -78,7 +79,7 @@ class ImageActivity : Activity(), PlayerBridge.Controls {
         PlayerBridge.attach(this)
         PlayerBridge.report(this, u, PlayerBridge.State.PLAYING, 0, 0)
         val gen = ++generation
-        status.text = tr("Загружаю фото…", "Loading photo…")
+        status.text = Str.s(R.string.photo_loading_photo)
         status.visibility = View.VISIBLE
         val w = resources.displayMetrics.widthPixels
         val h = resources.displayMetrics.heightPixels
@@ -91,7 +92,7 @@ class ImageActivity : Activity(), PlayerBridge.Controls {
                     status.visibility = View.GONE
                 } else {
                     image.setImageDrawable(null)
-                    status.text = tr("Не удалось открыть фото", "Could not open the photo")
+                    status.text = Str.s(R.string.photo_could_not_open_the_photo)
                 }
             }
         }.apply { isDaemon = true }.start()

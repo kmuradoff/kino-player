@@ -13,6 +13,7 @@ import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.DecelerateInterpolator
+import com.xgimiru.player.ui.Str
 
 // Lumen 2.0: полоса над видео белая, акцент голубой
 private val ACCENT = Color.WHITE
@@ -163,13 +164,13 @@ object Time {
         return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
     }
 
-    /** «1 ч 12 мин», «34 мин» */
+    /** "1 h 12 min", "34 min" */
     fun human(ms: Long): String {
         val min = (ms / 60000).toInt()
         return when {
-            min >= 60 -> com.xgimiru.player.ui.tr("${min / 60} ч ${min % 60} мин", "${min / 60} h ${min % 60} min")
-            min > 0 -> com.xgimiru.player.ui.tr("$min мин", "$min min")
-            else -> com.xgimiru.player.ui.tr("меньше минуты", "under a minute")
+            min >= 60 -> Str.s(R.string.time_hours_min, min / 60, min % 60)
+            min > 0 -> Str.s(R.string.time_min, min)
+            else -> Str.s(R.string.time_under_a_minute)
         }
     }
 }

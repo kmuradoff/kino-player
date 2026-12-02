@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Lumen Play "Проводник": dark graphite by default, the light theme is applied in code (ui/Ui) -->
+    <!-- Lumen Play "Explorer" design: dark graphite by default, the light theme is applied in code (ui/Ui) -->
     <color name="accent">#3B78E7</color>
     <color name="accent_warm">#AEB3BB</color>
     <color name="text">#FFF2F3F5</color>

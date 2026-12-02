@@ -50,10 +50,10 @@ object Chapters {
 
     fun isCredits(name: String): Boolean {
         val n = name.lowercase().trim()
-        if (listOf("начал", "вступ", "opening", "intro", "опенинг").any { it in n }) return false
-        if (listOf("титр", "credit", "ending", "эндинг", "outro", "аутро").any { it in n }) return true
+        if (listOf("начал", "вступ", "opening", "intro", "опенинг").any { it in n }) return false // i18n-data: chapter names in files
+        if (listOf("титр", "credit", "ending", "эндинг", "outro", "аутро").any { it in n }) return true // i18n-data: chapter names in files
         val words = n.split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
-        return words.any { it.matches(Regex("ed\\d*")) } || words == listOf("end") || words == listOf("конец")
+        return words.any { it.matches(Regex("ed\\d*")) } || words == listOf("end") || words == listOf("конец") // i18n-data: chapter names in files
     }
 
     // ── Файл ────────────────────────────────────────────────────────────────

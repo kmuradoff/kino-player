@@ -64,6 +64,7 @@ import com.xgimiru.player.dovi.DoviStore
 import com.xgimiru.player.dovi.HdrPolicy
 import com.xgimiru.player.dovi.RpuTapExtractorsFactory
 import java.util.Locale
+import com.xgimiru.player.ui.Str
 
 /**
  * Движок Media3: аппаратные декодеры чипа напрямую, включая Dolby Vision
@@ -224,7 +225,7 @@ class ExoEngine(private val ctx: Context, private val host: FrameLayout, private
                 if (tracks.groups.isNotEmpty() && EngineRules.tracksUnsupported(has(C.TRACK_TYPE_VIDEO), tracks.isTypeSupported(C.TRACK_TYPE_VIDEO, true),
                         has(C.TRACK_TYPE_AUDIO), tracks.isTypeSupported(C.TRACK_TYPE_AUDIO, true))) {
                     player.stop()
-                    listener.onError("Формат не поддерживается.", EngineRules.Problem.FORMAT)
+                    listener.onError(Str.s(R.string.engine_format_not_supported), EngineRules.Problem.FORMAT)
                     return
                 }
                 listener.onTracksChanged()
@@ -278,7 +279,7 @@ class ExoEngine(private val ctx: Context, private val host: FrameLayout, private
     private fun failOpen(e: Throwable) {
         android.util.Log.w("ExoEngine", "open failed", e)
         runCatching { player.stop() }
-        main.post { listener.onError("Этот поток не открывается (${e.javaClass.simpleName}).", EngineRules.Problem.FORMAT) }
+        main.post { listener.onError(Str.s(R.string.engine_stream_does_not_open, e.javaClass.simpleName), EngineRules.Problem.FORMAT) }
     }
 
     override fun badges(): List<String> {
@@ -378,7 +379,7 @@ class ExoEngine(private val ctx: Context, private val host: FrameLayout, private
     }
 
     override fun audioInfo() = selected(C.TRACK_TYPE_AUDIO)?.let { audioLabel(it) }
-    override fun textInfo() = selected(C.TRACK_TYPE_TEXT)?.let { Formats.language(it.language) ?: it.label ?: "вкл" }
+    override fun textInfo() = selected(C.TRACK_TYPE_TEXT)?.let { Formats.language(it.language) ?: it.label ?: Str.s(R.string.engine_subtitles_on) }
 
     override fun setAudioDelay(ms: Int) { audioDelayUs = ms * 1000L }
 
@@ -460,15 +461,15 @@ class ExoEngine(private val ctx: Context, private val host: FrameLayout, private
         view.player = player
     }
 
-    /** Счётчики кадров для журнала: показано / выброшено / опоздания. */
+    /** Frame counters for the frame log (video.txt, never on screen): shown / dropped / late. */
     fun videoStats(): String {
-        val c = player.videoDecoderCounters ?: return "нет данных"
+        val c = player.videoDecoderCounters ?: return "no data"
         c.ensureUpdated()
         val avgOffset = if (c.videoFrameProcessingOffsetCount > 0)
             c.totalVideoFrameProcessingOffsetUs / c.videoFrameProcessingOffsetCount / 1000 else 0
-        return "показано ${c.renderedOutputBufferCount}, выброшено ${c.droppedBufferCount} " +
-            "(подряд до ${c.maxConsecutiveDroppedBufferCount}), пропущено ${c.skippedOutputBufferCount}, " +
-            "до ключевого ${c.droppedToKeyframeCount}, запас ${avgOffset} мс, туннель ${isTunneled()}"
+        return "shown ${c.renderedOutputBufferCount}, dropped ${c.droppedBufferCount} " +
+            "(up to ${c.maxConsecutiveDroppedBufferCount} in a row), skipped ${c.skippedOutputBufferCount}, " +
+            "to keyframe ${c.droppedToKeyframeCount}, margin ${avgOffset} ms, tunnel ${isTunneled()}"
     }
 
     fun isTunneled() = runCatching {
@@ -625,31 +626,29 @@ class ExoEngine(private val ctx: Context, private val host: FrameLayout, private
     }
 
     companion object {
-        const val DV5_MESSAGE = "Это Dolby Vision «профиль 5». В прошивке проектора декодер Dolby Vision выключен, " +
-            "поэтому картинку такого файла не покажет ни один плеер.\n\n" +
-            "Нужен другой файл этого фильма: HDR10, HDR, SDR или «HDR.DV», они идут нормально."
+        val DV5_MESSAGE: String get() = Str.s(R.string.engine_dv5_message)
     }
 
     // ── Подписи ──────────────────────────────────────────────────────────────
     private fun audioLabel(f: Format) = listOfNotNull(
         Formats.language(f.language),
         f.label?.takeIf { it.isNotBlank() && !it.equals(Formats.language(f.language), true) },
-        when (f.channelCount) { 1 -> "моно"; 2 -> "2.0"; 6 -> "5.1"; 8 -> "7.1"; Format.NO_VALUE, 0 -> null; else -> "${f.channelCount} кан." },
+        when (f.channelCount) { 1 -> Str.s(R.string.track_mono); 2 -> "2.0"; 6 -> "5.1"; 8 -> "7.1"; Format.NO_VALUE, 0 -> null; else -> Str.s(R.string.track_channels, f.channelCount) },
         codec(f.sampleMimeType),
-    ).distinct().joinToString(" · ").ifBlank { "Дорожка" }
+    ).distinct().joinToString(" · ").ifBlank { Str.s(R.string.track_audio) }
 
     private fun qualityLabel(f: Format) = listOfNotNull(
         if (f.height > 0) "${f.height}p" else if (f.width > 0) "${f.width} px" else null,
-        f.bitrate.takeIf { it > 0 }?.let { String.format(Locale("ru"), "%.1f Мбит/с", it / 1_000_000.0) },
+        f.bitrate.takeIf { it > 0 }?.let { Str.s(R.string.track_mbit, it / 1_000_000.0) },
         codec(f.sampleMimeType) ?: f.codecs?.substringBefore('.')?.uppercase(Locale.ROOT),
-    ).joinToString(" · ").ifBlank { "Вариант" }
+    ).joinToString(" · ").ifBlank { Str.s(R.string.track_variant) }
 
     private fun textLabel(f: Format) = listOfNotNull(
         Formats.language(f.language),
         f.label?.takeIf { it.isNotBlank() && !it.equals(Formats.language(f.language), true) },
-        if (f.selectionFlags and C.SELECTION_FLAG_FORCED != 0) "надписи" else null,
+        if (f.selectionFlags and C.SELECTION_FLAG_FORCED != 0) Str.s(R.string.track_forced) else null,
         codec(f.sampleMimeType),
-    ).distinct().joinToString(" · ").ifBlank { "Субтитры" }
+    ).distinct().joinToString(" · ").ifBlank { Str.s(R.string.subtitles) }
 
     private fun codec(mime: String?): String? = when (mime) {
         MimeTypes.AUDIO_AC3 -> "AC3"
@@ -689,10 +688,10 @@ class ExoEngine(private val ctx: Context, private val host: FrameLayout, private
     private fun describe(e: PlaybackException): String = when (e.errorCode) {
         PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
         PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ->
-            "Источник не отвечает. Проверьте сеть и что папка или сервер доступны."
-        PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> "Сервер отказал в доступе к видео."
+            Str.s(R.string.engine_source_not_answering)
+        PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> Str.s(R.string.engine_server_refused)
         PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED,
-        PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED -> "Список потока (HLS/DASH) не читается."
+        PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED -> Str.s(R.string.engine_manifest_unreadable)
         PlaybackException.ERROR_CODE_DRM_SCHEME_UNSUPPORTED,
         PlaybackException.ERROR_CODE_DRM_PROVISIONING_FAILED,
         PlaybackException.ERROR_CODE_DRM_CONTENT_ERROR,
@@ -700,8 +699,8 @@ class ExoEngine(private val ctx: Context, private val host: FrameLayout, private
         PlaybackException.ERROR_CODE_DRM_DISALLOWED_OPERATION,
         PlaybackException.ERROR_CODE_DRM_SYSTEM_ERROR,
         PlaybackException.ERROR_CODE_DRM_DEVICE_REVOKED,
-        PlaybackException.ERROR_CODE_DRM_LICENSE_EXPIRED -> "Поток защищён (DRM), такой Lumen Play не показывает."
-        in 2000..2999 -> "Видео не загружается: источник отвечает слишком медленно или оборвал связь."
-        else -> "Формат не поддерживается (${e.errorCodeName.removePrefix("ERROR_CODE_").lowercase()})."
+        PlaybackException.ERROR_CODE_DRM_LICENSE_EXPIRED -> Str.s(R.string.engine_drm)
+        in 2000..2999 -> Str.s(R.string.engine_load_failed)
+        else -> Str.s(R.string.engine_format_not_supported_code, e.errorCodeName.removePrefix("ERROR_CODE_").lowercase())
     }
 }

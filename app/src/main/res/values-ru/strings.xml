@@ -1,0 +1,425 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumen Play interface texts in Russian: every key of values/strings.xml, nothing else (I18nTest). -->
+<resources>
+    <string name="audio">Звук</string>
+    <string name="built_in_torrserver">Встроенный TorrServer</string>
+    <string name="cancel">Отмена</string>
+    <string name="dlna_casting_from_a_phone">Трансляция с телефона</string>
+    <string name="dlna_lumen_play_accepts_videos_from">Lumen Play принимает видео из браузера на компьютере</string>
+    <string name="dlna_lumen_play_cannot_open_the">Lumen Play не может открыть видео с телефона из фона. Откройте Lumen Play и повторите или разрешите в его настройках открываться поверх других приложений.</string>
+    <string name="dlna_lumen_play_is_visible_to">Lumen Play виден телефонам и компьютерам как телевизор</string>
+    <string name="dlna_lumen_play_on">Lumen Play на %1$s</string>
+    <string name="engine_drm">Поток защищён (DRM), такой Lumen Play не показывает.</string>
+    <string name="engine_dv5_message">Это Dolby Vision «профиль 5». В прошивке проектора декодер Dolby Vision выключен, поэтому картинку такого файла не покажет ни один плеер.\n\nНужен другой файл этого фильма: HDR10, HDR, SDR или «HDR.DV», они идут нормально.</string>
+    <string name="engine_format_not_supported">Формат не поддерживается.</string>
+    <string name="engine_format_not_supported_code">Формат не поддерживается (%1$s).</string>
+    <string name="engine_load_failed">Видео не загружается: источник отвечает слишком медленно или оборвал связь.</string>
+    <string name="engine_manifest_unreadable">Список потока (HLS/DASH) не читается.</string>
+    <string name="engine_server_refused">Сервер отказал в доступе к видео.</string>
+    <string name="engine_source_not_answering">Источник не отвечает. Проверьте сеть и что папка или сервер доступны.</string>
+    <string name="engine_source_or_format">Источник недоступен или формат не поддерживается.</string>
+    <string name="engine_stream_does_not_open">Этот поток не открывается (%1$s).</string>
+    <string name="engine_subtitles_on">вкл</string>
+    <string name="fmt_day_month">%1$d %2$s</string>
+    <string name="fmt_duration_hm">%1$d ч %2$02d мин</string>
+    <string name="fmt_duration_m">%1$d мин</string>
+    <string name="fmt_free_gb">Свободно %1$d из %2$d ГБ</string>
+    <string name="fmt_free_mb">Свободно %1$d из %2$d МБ</string>
+    <string name="fmt_size_gb">%1$.1f ГБ</string>
+    <string name="fmt_size_kb">%1$d КБ</string>
+    <string name="fmt_size_mb">%1$d МБ</string>
+    <string name="fmt_today">Сегодня, %1$s</string>
+    <string name="fmt_yesterday">Вчера, %1$s</string>
+    <string name="folder_folder">Папка</string>
+    <string name="folder_from_the_start_off_the">С начала, убрать из истории</string>
+    <string name="folder_hold_ok">Долго OK</string>
+    <string name="folder_inside">Внутри</string>
+    <string name="folder_items_by_name">%1$s, по имени</string>
+    <string name="folder_left">Осталось</string>
+    <string name="folder_name">Имя</string>
+    <string name="folder_no_picture">Обложки нет</string>
+    <string name="folder_no_videos_here">Здесь нет видео.</string>
+    <string name="folder_open">Открыть</string>
+    <string name="folder_opening">Открываю…</string>
+    <string name="folder_opens_in_the_built_in">Откроется во встроенном TorrServer: список видео, потом просмотр.</string>
+    <string name="folder_the_folder_did_not_open">Папка не открылась. Проверьте, что компьютер или NAS включён и в той же сети.</string>
+    <string name="folder_time">Время</string>
+    <string name="folder_to_the_end">Досмотрен</string>
+    <string name="folder_watched">Просмотр</string>
+    <string name="history">История</string>
+    <string name="main_add_a_folder">Добавить папку</string>
+    <string name="main_continue">Продолжить</string>
+    <string name="main_downloading_version">Скачиваю версию %1$s…</string>
+    <string name="main_downloading_version_pct">Скачиваю версию %1$s: %2$s%%</string>
+    <string name="main_files">Файлы</string>
+    <string name="main_name_for_example_nas">Название, например NAS</string>
+    <string name="main_network">Сеть</string>
+    <string name="main_password">Пароль</string>
+    <string name="main_remove_this_folder_from_the">Убрать эту папку из списка?</string>
+    <string name="main_save">Сохранить</string>
+    <string name="main_settings">Настройки</string>
+    <string name="main_share_address_hint">Адрес: 192.168.1.10/films или nfs://nas/video</string>
+    <string name="main_sign_in_button">Войти</string>
+    <string name="main_sign_in_title">Вход</string>
+    <string name="main_update_failed_ok_to_retry">Не получилось обновить: %1$s. OK: ещё раз</string>
+    <string name="main_user_name">Имя пользователя</string>
+    <string name="main_user_name_if_needed">Имя пользователя (если нужно)</string>
+    <string name="main_version_is_available_ok_to">Есть версия %1$s. OK: обновить</string>
+    <string name="net_server_answered">сервер ответил %1$s</string>
+    <string name="net_too_many_redirects">слишком много перенаправлений</string>
+    <string name="network_folder">Папка в сети</string>
+    <string name="pair_browser_connection_codes">Коды подключения браузера</string>
+    <string name="pair_code_for">Код для «%1$s»: %2$s</string>
+    <string name="pair_enter_the_code_in">Введите код в «%1$s»</string>
+    <string name="pair_send_to_lumen_play">Отправить на Lumen Play</string>
+    <string name="photo_could_not_open_the_photo">Не удалось открыть фото</string>
+    <string name="photo_loading_photo">Загружаю фото…</string>
+    <string name="places_device_storage">Память устройства</string>
+    <string name="places_media_server">Медиасервер</string>
+    <string name="places_shared_folder">Общая папка</string>
+    <string name="places_usb_named">Флешка %1$s</string>
+    <string name="places_usb_stick">Флешка</string>
+    <string name="player_aspect">Пропорции</string>
+    <string name="player_auto">Авто</string>
+    <string name="player_cannot_play">Не получилось воспроизвести</string>
+    <string name="player_delay">Задержка</string>
+    <string name="player_down_subtitles_sound_picture">Вниз: субтитры, звук, картинка</string>
+    <string name="player_ends_at">Закончится в %1$s</string>
+    <string name="player_error_keys">OK: попробовать ещё раз.  Назад: выйти</string>
+    <string name="player_expect_pauses_pick_a_torrent">Будут остановки. Выберите раздачу с большим числом сидов или полегче</string>
+    <string name="player_from_the_start">С начала</string>
+    <string name="player_fully_loaded">загружено полностью</string>
+    <string name="player_load_from_a_file">Загрузить из файла</string>
+    <string name="player_loading">Загрузка</string>
+    <string name="player_loading_pct">Загрузка  %1$d%%</string>
+    <string name="player_media3_engine">Движок Media3</string>
+    <string name="player_n_of">%1$d из %2$d</string>
+    <string name="player_next_episode">СЛЕДУЮЩАЯ СЕРИЯ</string>
+    <string name="player_next_episode_keys">OK: смотреть сейчас.  Назад: скрыть</string>
+    <string name="player_no_subtitle_files_next_to">Рядом с видео нет файлов субтитров</string>
+    <string name="player_off">Выключены</string>
+    <string name="player_ok_continue">OK: продолжить</string>
+    <string name="player_one_track">Одна дорожка</string>
+    <string name="player_paused_the_sound_left_bluetooth">Пауза: звук ушёл с Bluetooth</string>
+    <string name="player_picture">Картинка</string>
+    <string name="player_playing_this_format_with_vlc">Этот формат играю через VLC</string>
+    <string name="player_reading_this_network_folder_with">Эту папку в сети читаю через VLC</string>
+    <string name="player_resume_from">Продолжить с %1$s</string>
+    <string name="player_resuming_from">Продолжаем с %1$s</string>
+    <string name="player_speed_value">%1$s×</string>
+    <string name="player_subtitles_chip">Субтитры: %1$s</string>
+    <string name="player_subtitles_from_a_file">Субтитры из файла</string>
+    <string name="player_the_torrent_does_not_load">Торрент не успевает загружаться: у раздачи мало сидов или медленная сеть.</string>
+    <string name="player_title_episode">%1$s · Сезон %2$s, серия %3$s</string>
+    <string name="player_title_n_of">%1$s   ·   %2$d из %3$d</string>
+    <string name="player_torrent_slower">Раздача медленнее фильма: %1$.0f из %2$.0f Мбит/с</string>
+    <string name="player_torrent_speed">↓ %1$.1f Мбит/с · пиров: %2$d</string>
+    <string name="player_torrent_speed_need">↓ %1$.1f из %2$.0f Мбит/с · пиров: %3$d</string>
+    <string name="player_torrserver_did_not_start">TorrServer не запустился: %1$s</string>
+    <string name="player_torrserver_stopped">TorrServer остановился</string>
+    <string name="player_up_watch_from_the_start">Вверх: смотреть с начала</string>
+    <string name="player_video_details">Сведения о видео</string>
+    <string name="player_vlc_engine">Движок VLC</string>
+    <string name="player_watching_from_the_start">Смотрим с начала</string>
+    <string name="player_zoom">Масштаб</string>
+    <string name="quality">Качество</string>
+    <string name="remove">Убрать</string>
+    <string name="season_episode">Сезон %1$s · Серия %2$s</string>
+    <string name="send_browser">Браузер</string>
+    <string name="send_can_now_send_videos_to">«%1$s» может отправлять видео на Lumen Play</string>
+    <string name="send_connected_on">подключено %1$s</string>
+    <string name="send_err_background">Откройте Lumen Play на проекторе или разрешите ему открываться поверх других приложений</string>
+    <string name="send_err_bad_code">Неверный код</string>
+    <string name="send_err_bad_request">Неверный запрос</string>
+    <string name="send_err_locked">Пять неверных кодов подряд, подключение закрыто на 5 минут</string>
+    <string name="send_err_method">Этот метод здесь не принимается</string>
+    <string name="send_err_no_code">Кода нет или он истёк, запросите новый</string>
+    <string name="send_err_not_found">Неизвестный путь</string>
+    <string name="send_err_origin">Запросы принимаются только от расширения браузера</string>
+    <string name="send_err_too_large">Тело запроса больше 64 КБ</string>
+    <string name="send_err_unauthorized">Браузер не подключён или удалён в настройках Lumen Play</string>
+    <string name="send_from_a_browser">Отправка из браузера</string>
+    <string name="send_lumen_play_cannot_open_the">Lumen Play не может открыть видео из фона. Откройте Lumen Play и повторите или разрешите в его настройках открываться поверх других приложений.</string>
+    <string name="send_nobody_yet_press_the_send">Пока никого. Нажмите в браузере на компьютере кнопку расширения «Отправить на Lumen Play» и введите код, который появится на экране.</string>
+    <string name="send_ok">Понятно</string>
+    <string name="send_remove">Убрать «%1$s»?</string>
+    <string name="send_this_browser_will_need_a">Отправлять видео с этого браузера можно будет только после нового кода.</string>
+    <string name="set_aspect">Соотношение сторон</string>
+    <string name="set_aspect_1_85">1,85:1</string>
+    <string name="set_aspect_2_35">2,35:1</string>
+    <string name="set_aspect_auto">Как в файле</string>
+    <string name="set_audio_delay">Задержка звука</string>
+    <string name="set_audio_lang">Язык звука</string>
+    <string name="set_audio_lang_original">Оригинал (как в файле)</string>
+    <string name="set_audio_lang_system">Как в системе</string>
+    <string name="set_auto_next">Следующая серия сама</string>
+    <string name="set_big_step">Большой шаг</string>
+    <string name="set_big_step_300">5 мин</string>
+    <string name="set_big_step_60">1 мин</string>
+    <string name="set_big_step_600">10 мин</string>
+    <string name="set_boost">Усиление громкости</string>
+    <string name="set_boost_0">Выключено</string>
+    <string name="set_boost_12">+12 дБ</string>
+    <string name="set_boost_3">+3 дБ</string>
+    <string name="set_boost_6">+6 дБ</string>
+    <string name="set_boost_9">+9 дБ</string>
+    <string name="set_decoder">Декодер видео</string>
+    <string name="set_decoder_auto">Аппаратный, при ошибке программный</string>
+    <string name="set_decoder_hw">Только аппаратный</string>
+    <string name="set_decoder_sw">Программный</string>
+    <string name="set_dovi_hdr">Dolby Vision профиль 5</string>
+    <string name="set_dovi_hdr_false">SDR, свой тон-маппинг</string>
+    <string name="set_dovi_hdr_true">HDR10 на проектор</string>
+    <string name="set_downmix">Сводить в стерео</string>
+    <string name="set_info_chips">Сведения о видео и звуке</string>
+    <string name="set_key_ok">Кнопка OK</string>
+    <string name="set_key_ok_menu">Открыть меню</string>
+    <string name="set_key_ok_pause">Пауза и продолжение</string>
+    <string name="set_key_up_down">Кнопки вверх и вниз</string>
+    <string name="set_key_up_down_menu">Вниз: меню, вверх: панель</string>
+    <string name="set_key_up_down_seek">Большой шаг перемотки</string>
+    <string name="set_night">Ночной режим</string>
+    <string name="set_off">Выкл.</string>
+    <string name="set_on">Вкл.</string>
+    <string name="set_osd_clock">Часы и время окончания</string>
+    <string name="set_osd_timeout">Скрывать панель через</string>
+    <string name="set_osd_timeout_15000">15 с</string>
+    <string name="set_osd_timeout_2000">2 с</string>
+    <string name="set_osd_timeout_3500">3,5 с</string>
+    <string name="set_osd_timeout_5000">5 с</string>
+    <string name="set_osd_timeout_8000">8 с</string>
+    <string name="set_passthrough">Передавать звук на ресивер</string>
+    <string name="set_pt_ac3">Dolby Digital (AC3)</string>
+    <string name="set_pt_atmos">Dolby Atmos в E-AC3</string>
+    <string name="set_pt_dts">DTS</string>
+    <string name="set_pt_dts_hd">DTS-HD</string>
+    <string name="set_pt_eac3">Dolby Digital Plus (E-AC3)</string>
+    <string name="set_pt_true_hd">Dolby TrueHD и Atmos</string>
+    <string name="set_resume">Продолжать с места остановки</string>
+    <string name="set_resume_ask">Спрашивать</string>
+    <string name="set_resume_resume">Да</string>
+    <string name="set_resume_start">Нет, с начала</string>
+    <string name="set_scale_mode">Масштаб</string>
+    <string name="set_scale_mode_0">Целиком</string>
+    <string name="set_scale_mode_1">Заполнить, обрезать края</string>
+    <string name="set_scale_mode_2">Растянуть</string>
+    <string name="set_seek_accel">Ускорять перемотку при удержании</string>
+    <string name="set_seek_step">Шаг перемотки</string>
+    <string name="set_seek_step_10">10 с</string>
+    <string name="set_seek_step_15">15 с</string>
+    <string name="set_seek_step_20">20 с</string>
+    <string name="set_seek_step_30">30 с</string>
+    <string name="set_seek_step_5">5 с</string>
+    <string name="set_seek_step_60">1 мин</string>
+    <string name="set_speed_start">Скорость при запуске</string>
+    <string name="set_speed_start_last">Как в прошлый раз</string>
+    <string name="set_speed_start_normal">Обычная</string>
+    <string name="set_step_ms">%1$d мс</string>
+    <string name="set_step_seconds">%1$.1f с</string>
+    <string name="set_sub_auto">Внешние субтитры рядом с файлом</string>
+    <string name="set_sub_back">Фон</string>
+    <string name="set_sub_back_half">Полупрозрачный</string>
+    <string name="set_sub_back_none">Без фона</string>
+    <string name="set_sub_back_solid">Чёрный</string>
+    <string name="set_sub_bold">Жирный шрифт</string>
+    <string name="set_sub_color">Цвет</string>
+    <string name="set_sub_color_cyan">Голубой</string>
+    <string name="set_sub_color_green">Зелёный</string>
+    <string name="set_sub_color_grey">Светло-серый</string>
+    <string name="set_sub_color_white">Белый</string>
+    <string name="set_sub_color_yellow">Жёлтый</string>
+    <string name="set_sub_delay">Задержка субтитров</string>
+    <string name="set_sub_edge">Обводка</string>
+    <string name="set_sub_edge_none">Без обводки</string>
+    <string name="set_sub_edge_outline">Контур</string>
+    <string name="set_sub_edge_raised">Объём</string>
+    <string name="set_sub_edge_shadow">Тень</string>
+    <string name="set_sub_encoding">Кодировка</string>
+    <string name="set_sub_encoding_auto">Определять сама</string>
+    <string name="set_sub_encoding_big5">Китайская традиционная (Big5)</string>
+    <string name="set_sub_encoding_euc_kr">Корейская (EUC-KR)</string>
+    <string name="set_sub_encoding_gb18030">Китайская упрощённая (GB18030)</string>
+    <string name="set_sub_encoding_ibm866">Кириллица (DOS 866)</string>
+    <string name="set_sub_encoding_koi8_r">Кириллица (KOI8-R)</string>
+    <string name="set_sub_encoding_shift_jis">Японская (Shift_JIS)</string>
+    <string name="set_sub_encoding_windows_1250">Центральная Европа (Windows-1250)</string>
+    <string name="set_sub_encoding_windows_1251">Кириллица (Windows-1251)</string>
+    <string name="set_sub_encoding_windows_1252">Западная (Windows-1252)</string>
+    <string name="set_sub_encoding_windows_1253">Греческая (Windows-1253)</string>
+    <string name="set_sub_encoding_windows_1254">Турецкая (Windows-1254)</string>
+    <string name="set_sub_encoding_windows_1255">Иврит (Windows-1255)</string>
+    <string name="set_sub_encoding_windows_1256">Арабская (Windows-1256)</string>
+    <string name="set_sub_lang">Показывать субтитры</string>
+    <string name="set_sub_lang2">Запасной язык</string>
+    <string name="set_sub_lang2_none">Нет</string>
+    <string name="set_sub_lang_file">Как отмечено в файле</string>
+    <string name="set_sub_lang_forced">Только надписи</string>
+    <string name="set_sub_lang_off">Не показывать</string>
+    <string name="set_sub_lang_system">На языке системы</string>
+    <string name="set_sub_position">Отступ снизу</string>
+    <string name="set_sub_size">Размер</string>
+    <string name="set_sub_size_100">Обычный</string>
+    <string name="set_sub_size_115">Крупный</string>
+    <string name="set_sub_size_135">Очень крупный</string>
+    <string name="set_sub_size_160">Огромный</string>
+    <string name="set_sub_size_70">Очень мелкий</string>
+    <string name="set_sub_size_85">Мелкий</string>
+    <string name="set_sub_styles">Стиль из файла (ASS)</string>
+    <string name="set_theme">Тема</string>
+    <string name="set_theme_dark">Тёмная</string>
+    <string name="set_theme_light">Светлая</string>
+    <string name="set_tunneling">Туннельный режим</string>
+    <string name="settings_about">О приложении</string>
+    <string name="settings_address_for_lampa">Адрес для Лампы</string>
+    <string name="settings_cache">Кэш</string>
+    <string name="settings_cache_auto_mb">авто, %1$d МБ</string>
+    <string name="settings_cache_mb">%1$d МБ</string>
+    <string name="settings_casting">Трансляция</string>
+    <string name="settings_casting_from_phones_dlna">Трансляция с телефона (DLNA)</string>
+    <string name="settings_dolby_vision_on_the_display">Dolby Vision через проектор</string>
+    <string name="settings_dv_p7_as_81">Профиль 7 как 8.1</string>
+    <string name="settings_engine">Движок</string>
+    <string name="settings_every_option_goes_back_to">Все пункты вернутся к значениям по умолчанию.</string>
+    <string name="settings_how_it_will_look">Так будет на экране</string>
+    <string name="settings_i_told_you_he_would">Я же говорила, что он вернётся.</string>
+    <string name="settings_interface">Интерфейс</string>
+    <string name="settings_licences">Лицензии</string>
+    <string name="settings_nobody_yet">пока никого</string>
+    <string name="settings_not_allowed">не разрешено</string>
+    <string name="settings_not_in_this_build">нет в этой сборке</string>
+    <string name="settings_off">выключен</string>
+    <string name="settings_open_over_other_apps">Открываться поверх других приложений</string>
+    <string name="settings_player_settings">Настройки плеера</string>
+    <string name="settings_remove_frame_borders_l5">Убрать поля кадра (L5)</string>
+    <string name="settings_reset">Сбросить</string>
+    <string name="settings_reset_question">Сбросить настройки плеера?</string>
+    <string name="settings_reset_row">Сбросить настройки плеера</string>
+    <string name="settings_shown_at_its_real_size">Размер в натуральную величину. Внешние субтитры .srt рядом с видео подхватываются сами.</string>
+    <string name="settings_status">Состояние</string>
+    <string name="settings_torr_did_not_start">не запустился: %1$s</string>
+    <string name="settings_torr_running">работает: 127.0.0.1:%1$s</string>
+    <string name="settings_torrserver_for_lampa_and_other">TorrServer для Лампы и других приложений</string>
+    <string name="settings_version">Версия</string>
+    <string name="size">Размер</string>
+    <string name="sound">Звук</string>
+    <string name="speed">Скорость</string>
+    <string name="start_continue_watching">Продолжить просмотр</string>
+    <string name="start_recently_watched">Недавно смотрели</string>
+    <string name="start_time_left">осталось %1$s</string>
+    <string name="start_watched">Досмотрен</string>
+    <string name="start_what_you_watch_shows_up">Здесь появится то, что вы смотрели. Выберите слева флешку, память устройства или папку в сети.</string>
+    <string name="subtitles">Субтитры</string>
+    <string name="time_hours_min">%1$d ч %2$d мин</string>
+    <string name="time_min">%1$s мин</string>
+    <string name="time_under_a_minute">меньше минуты</string>
+    <string name="torr_port_is_busy">порт %1$s занят</string>
+    <string name="torr_port_is_busy_shared">порт %1$s занят: наверное, работает отдельный TorrServe</string>
+    <string name="torr_runs_for_lampa_and_other">Работает для Лампы и других приложений</string>
+    <string name="torr_runs_while_you_watch_a">Работает, пока смотрите торрент</string>
+    <string name="torr_the_engine_did_not_answer">движок не ответил за %1$s с</string>
+    <string name="torr_the_engine_stopped_right_after">движок остановился сразу после запуска</string>
+    <string name="torr_the_server_answered">сервер ответил %1$s</string>
+    <string name="torr_this_build_has_no_built">встроенного движка нет в этой сборке</string>
+    <string name="torrent">Торрент</string>
+    <string name="torrent_adding_the_torrent">Добавляю торрент…</string>
+    <string name="torrent_back">Назад</string>
+    <string name="torrent_could_not_get_the_file">Не удалось получить список файлов: никто не раздаёт или нет сети.</string>
+    <string name="torrent_could_not_open">Не получилось открыть торрент: %1$s</string>
+    <string name="torrent_getting_the_file_list">Получаю список файлов…</string>
+    <string name="torrent_opening_the_torrent">Открываю торрент</string>
+    <string name="torrent_peers">Пиры</string>
+    <string name="torrent_peers_line">\nПиров: %1$s</string>
+    <string name="torrent_seeding">%1$s, раздают %2$s</string>
+    <string name="torrent_speed_mbs">%1$.1f МБ/с</string>
+    <string name="torrent_starting_torrserver">Запускаю TorrServer…</string>
+    <string name="torrent_the_file_cannot_be_read">файл не читается</string>
+    <string name="torrent_the_file_list_did_not">Список файлов не пришёл за 3 минуты. Попробуйте позже.</string>
+    <string name="torrent_the_torrent_did_not_open">Торрент не открылся</string>
+    <string name="torrent_there_is_no_video_in">В этом торренте нет видео.</string>
+    <string name="torrent_this_is_not_a_torrent">это не файл .torrent</string>
+    <string name="torrent_this_lumen_play_build_has">В этой сборке Lumen Play нет встроенного TorrServer.</string>
+    <string name="torrent_torrent">ТОРРЕНТ</string>
+    <string name="torrent_torrserver_did_not_take_this">TorrServer не принял этот торрент.</string>
+    <string name="torrent_videos">Видео</string>
+    <string name="track_audio">Дорожка</string>
+    <string name="track_channels">%1$d кан.</string>
+    <string name="track_forced">надписи</string>
+    <string name="track_mbit">%1$.1f Мбит/с</string>
+    <string name="track_mono">моно</string>
+    <string name="track_variant">Вариант</string>
+    <string name="update_checksum">контрольная сумма не совпала</string>
+    <string name="update_error">ошибка</string>
+    <string name="update_incomplete">файл неполный (%1$d из %2$d байт)</string>
+    <string name="update_not_installed">Обновление не установилось: %1$s</string>
+    <string name="video">Видео</string>
+    <string name="watch">Смотреть</string>
+    <plurals name="fmt_files">
+        <item quantity="one">%d файл</item>
+        <item quantity="few">%d файла</item>
+        <item quantity="many">%d файлов</item>
+        <item quantity="other">%d файла</item>
+    </plurals>
+    <plurals name="fmt_objects">
+        <item quantity="one">%d объект</item>
+        <item quantity="few">%d объекта</item>
+        <item quantity="many">%d объектов</item>
+        <item quantity="other">%d объекта</item>
+    </plurals>
+    <string-array name="fmt_months">
+        <item>января</item>
+        <item>февраля</item>
+        <item>марта</item>
+        <item>апреля</item>
+        <item>мая</item>
+        <item>июня</item>
+        <item>июля</item>
+        <item>августа</item>
+        <item>сентября</item>
+        <item>октября</item>
+        <item>ноября</item>
+        <item>декабря</item>
+    </string-array>
+    <string-array name="fmt_weekdays">
+        <item>Воскресенье</item>
+        <item>Понедельник</item>
+        <item>Вторник</item>
+        <item>Среда</item>
+        <item>Четверг</item>
+        <item>Пятница</item>
+        <item>Суббота</item>
+    </string-array>
+    <string-array name="media_lang_names">
+        <item>русский</item>
+        <item>английский</item>
+        <item>украинский</item>
+        <item>казахский</item>
+        <item>немецкий</item>
+        <item>французский</item>
+        <item>испанский</item>
+        <item>итальянский</item>
+        <item>португальский</item>
+        <item>польский</item>
+        <item>турецкий</item>
+        <item>японский</item>
+        <item>корейский</item>
+        <item>китайский</item>
+        <item>белорусский</item>
+    </string-array>
+    <string-array name="media_lang_names_plural">
+        <item>русские</item>
+        <item>английские</item>
+        <item>украинские</item>
+        <item>казахские</item>
+        <item>немецкие</item>
+        <item>французские</item>
+        <item>испанские</item>
+        <item>итальянские</item>
+        <item>португальские</item>
+        <item>польские</item>
+        <item>турецкие</item>
+        <item>японские</item>
+        <item>корейские</item>
+        <item>китайские</item>
+        <item>белорусские</item>
+    </string-array>
+</resources>

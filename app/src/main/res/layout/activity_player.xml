@@ -6,13 +6,13 @@
     android:layout_height="match_parent"
     android:background="@android:color/black">
 
-    <!-- Сюда движок (Media3 или VLC) кладёт свою картинку -->
+    <!-- The engine (Media3 or VLC) puts its picture here -->
     <FrameLayout
         android:id="@+id/video"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Лёгкое затемнение на паузе -->
+    <!-- A light dim while paused -->
     <View
         android:id="@+id/dim"
         android:layout_width="match_parent"
@@ -20,7 +20,7 @@
         android:alpha="0"
         android:background="#8C000000" />
 
-    <!-- ── Панели управления ─────────────────────────────────────────── -->
+    <!-- ── Control panels ─────────────────────────────────────────── -->
     <FrameLayout
         android:id="@+id/controls"
         android:layout_width="match_parent"
@@ -125,7 +125,7 @@
                 android:textSize="11sp" />
         </LinearLayout>
 
-        <!-- Progress: the bar line sits at y 972 of 1080, times under it (mock "Проводник") -->
+        <!-- Progress: the bar line sits at y 972 of 1080, times under it (mock "Explorer") -->
         <com.xgimiru.player.ProgressView
             android:id="@+id/progress"
             android:layout_width="match_parent"
@@ -168,7 +168,7 @@
             android:textSize="12sp" />
     </FrameLayout>
 
-    <!-- Пауза / воспроизведение — вспышка по центру -->
+    <!-- Pause / play: a flash in the middle -->
     <com.xgimiru.player.StateBadge
         android:id="@+id/badge"
         android:layout_width="132dp"
@@ -176,7 +176,7 @@
         android:layout_gravity="center"
         android:alpha="0" />
 
-    <!-- Загрузка -->
+    <!-- Loading -->
     <LinearLayout
         android:id="@+id/buffering"
         android:layout_width="wrap_content"
@@ -198,7 +198,7 @@
             android:fontFamily="sans-serif-medium"
             android:shadowColor="#CC000000"
             android:shadowRadius="10"
-            android:text="Загрузка"
+            android:text="@string/player_loading"
             android:textColor="@color/text"
             android:textSize="18sp" />
 
@@ -213,7 +213,7 @@
             android:textSize="15sp" />
     </LinearLayout>
 
-    <!-- «Продолжаем с …» -->
+    <!-- "Resuming from …" -->
     <LinearLayout
         android:id="@+id/toast"
         android:layout_width="wrap_content"
@@ -245,7 +245,7 @@
             android:textSize="15sp" />
     </LinearLayout>
 
-    <!-- Следующая серия -->
+    <!-- Next episode -->
     <LinearLayout
         android:id="@+id/next"
         android:layout_width="440dp"
@@ -267,7 +267,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
             android:letterSpacing="0.12"
-            android:text="СЛЕДУЮЩАЯ СЕРИЯ"
+            android:text="@string/player_next_episode"
             android:textColor="@color/accent_warm"
             android:textSize="13sp" />
 
@@ -292,12 +292,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="OK: смотреть сейчас.  Назад: скрыть"
+            android:text="@string/player_next_episode_keys"
             android:textColor="@color/text_faint"
             android:textSize="14sp" />
     </LinearLayout>
 
-    <!-- Ошибка -->
+    <!-- Error -->
     <LinearLayout
         android:id="@+id/error"
         android:layout_width="620dp"
@@ -312,7 +312,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
-            android:text="Не получилось воспроизвести"
+            android:text="@string/player_cannot_play"
             android:textColor="@color/text"
             android:textSize="24sp" />
 
@@ -328,7 +328,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:text="OK: попробовать ещё раз.  Назад: выйти"
+            android:text="@string/player_error_keys"
             android:textColor="@color/text_faint"
             android:textSize="14sp" />
     </LinearLayout>

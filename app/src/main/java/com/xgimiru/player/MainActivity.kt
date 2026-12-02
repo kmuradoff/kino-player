@@ -36,11 +36,11 @@ import com.xgimiru.player.ui.Nav
 import com.xgimiru.player.ui.Pane
 import com.xgimiru.player.ui.Rail
 import com.xgimiru.player.ui.Ui
-import com.xgimiru.player.ui.tr
 import org.videolan.libvlc.Dialog
 import org.videolan.libvlc.LibVLC
 import org.videolan.libvlc.interfaces.IMedia
 import org.videolan.libvlc.util.MediaBrowser
+import com.xgimiru.player.ui.Str
 
 /**
  * Lumen Play: the left list of places (Continue, History, USB sticks and the device storage by name,
@@ -109,12 +109,12 @@ class MainActivity : Activity(), Nav {
             found.filter { (u, _) -> saved.none { s -> s.uri.equals(u, true) } }.entries.take(4)
                 .map { (u, n) -> Rail.Item("found:$u", n, ShareSource.icon(u), Places.shareSub(u)) }
         rail.set(listOf(
-            Rail.Group(tr("Смотреть", "Watch"), listOf(
-                Rail.Item("cont", tr("Продолжить", "Continue"), R.drawable.ic_play_arrow, count = cont),
-                Rail.Item("hist", tr("История", "History"), R.drawable.ic_history))),
-            Rail.Group(tr("Файлы", "Files"), vols),
-            Rail.Group(tr("Сеть", "Network"), shares + Rail.Item("add", tr("Добавить папку", "Add a folder"), R.drawable.ic_add)),
-        ), Rail.Item("set", tr("Настройки", "Settings"), R.drawable.ic_settings))
+            Rail.Group(Str.s(R.string.watch), listOf(
+                Rail.Item("cont", Str.s(R.string.main_continue), R.drawable.ic_play_arrow, count = cont),
+                Rail.Item("hist", Str.s(R.string.history), R.drawable.ic_history))),
+            Rail.Group(Str.s(R.string.main_files), vols),
+            Rail.Group(Str.s(R.string.main_network), shares + Rail.Item("add", Str.s(R.string.main_add_a_folder), R.drawable.ic_add)),
+        ), Rail.Item("set", Str.s(R.string.main_settings), R.drawable.ic_settings))
         rail.current = current
     }
 
@@ -229,14 +229,14 @@ class MainActivity : Activity(), Nav {
     }
 
     private fun addDialog() {
-        val addr = field(tr("Адрес: 192.168.1.10/films или nfs://nas/video", "Address: 192.168.1.10/films or nfs://nas/video"))
-        val name = field(tr("Название, например NAS", "Name, for example NAS")).apply { inputType = InputType.TYPE_CLASS_TEXT }
-        val user = field(tr("Имя пользователя (если нужно)", "User name (if needed)"))
-        val pass = field(tr("Пароль", "Password"), password = true)
+        val addr = field(Str.s(R.string.main_share_address_hint))
+        val name = field(Str.s(R.string.main_name_for_example_nas)).apply { inputType = InputType.TYPE_CLASS_TEXT }
+        val user = field(Str.s(R.string.main_user_name_if_needed))
+        val pass = field(Str.s(R.string.main_password), password = true)
         AlertDialog.Builder(this, Ui.dialogTheme())
-            .setTitle(tr("Папка в сети", "Network folder"))
+            .setTitle(Str.s(R.string.network_folder))
             .setView(form(addr, name, user, pass))
-            .setPositiveButton(tr("Сохранить", "Save")) { _, _ ->
+            .setPositiveButton(Str.s(R.string.main_save)) { _, _ ->
                 val uri = ShareUri.normalize(addr.text.toString()) ?: return@setPositiveButton
                 val title = name.text.toString().trim().ifEmpty { uri.substringAfter("://").trimEnd('/') }
                 NetShares.add(this, Share(title, uri, user.text.toString().ifBlank { null }, pass.text.toString().ifBlank { null }))
@@ -244,7 +244,7 @@ class MainActivity : Activity(), Nav {
                 refreshRail()
                 open("share:$uri")
             }
-            .setNegativeButton(tr("Отмена", "Cancel"), null)
+            .setNegativeButton(Str.s(R.string.cancel), null)
             .show()
     }
 
@@ -252,15 +252,15 @@ class MainActivity : Activity(), Nav {
         val s = NetShares.saved(this).firstOrNull { it.uri == uri } ?: return
         AlertDialog.Builder(this, Ui.dialogTheme())
             .setTitle(s.name)
-            .setMessage(tr("Убрать эту папку из списка?", "Remove this folder from the list?"))
-            .setPositiveButton(tr("Убрать", "Remove")) { _, _ ->
+            .setMessage(Str.s(R.string.main_remove_this_folder_from_the))
+            .setPositiveButton(Str.s(R.string.remove)) { _, _ ->
                 NetShares.remove(this, uri)
                 panes.remove("share:$uri")
                 if (current == "share:$uri") open("cont", focus = false)
                 refreshRail()
                 rail.focusCurrent()
             }
-            .setNegativeButton(tr("Отмена", "Cancel"), null)
+            .setNegativeButton(Str.s(R.string.cancel), null)
             .show()
     }
 
@@ -270,19 +270,19 @@ class MainActivity : Activity(), Nav {
             Toast.makeText(this@MainActivity, dialog.text ?: dialog.title, Toast.LENGTH_LONG).show()
         }
         override fun onDisplay(dialog: Dialog.LoginDialog) {
-            val user = field(tr("Имя пользователя", "User name")).apply { setText(dialog.defaultUsername ?: "") }
-            val pass = field(tr("Пароль", "Password"), password = true)
+            val user = field(Str.s(R.string.main_user_name)).apply { setText(dialog.defaultUsername ?: "") }
+            val pass = field(Str.s(R.string.main_password), password = true)
             val target = (panes[current] as? FolderPane)?.source?.root
             AlertDialog.Builder(this@MainActivity, Ui.dialogTheme())
-                .setTitle(dialog.title ?: tr("Вход", "Sign in"))
+                .setTitle(dialog.title ?: Str.s(R.string.main_sign_in_title))
                 .setMessage(dialog.text)
                 .setView(form(user, pass))
-                .setPositiveButton(tr("Войти", "Sign in")) { _, _ ->
+                .setPositiveButton(Str.s(R.string.main_sign_in_button)) { _, _ ->
                     val u = user.text.toString(); val p = pass.text.toString()
                     if (target != null) NetShares.rememberLogin(this@MainActivity, target, u, p)
                     dialog.postLogin(u, p, false)
                 }
-                .setNegativeButton(tr("Отмена", "Cancel")) { _, _ -> dialog.dismiss() }
+                .setNegativeButton(Str.s(R.string.cancel)) { _, _ -> dialog.dismiss() }
                 .setOnCancelListener { dialog.dismiss() }
                 .show()
         }
@@ -349,7 +349,7 @@ class MainActivity : Activity(), Nav {
     private fun showUpdate(i: Updater.Info?) {
         updateInfo = i
         if (i == null) { update.visibility = View.GONE; return }
-        update.text = tr("Есть версия ${i.versionName}. OK: обновить", "Version ${i.versionName} is available. OK to update")
+        update.text = Str.s(R.string.main_version_is_available_ok_to, i.versionName)
         update.visibility = View.VISIBLE
     }
 
@@ -357,12 +357,12 @@ class MainActivity : Activity(), Nav {
         val i = updateInfo ?: return
         if (updating) return
         updating = true
-        update.text = tr("Скачиваю версию ${i.versionName}…", "Downloading version ${i.versionName}…")
+        update.text = Str.s(R.string.main_downloading_version, i.versionName)
         Updater.install(this, i,
-            progress = { update.text = tr("Скачиваю версию ${i.versionName}: $it%", "Downloading version ${i.versionName}: $it%") },
+            progress = { update.text = Str.s(R.string.main_downloading_version_pct, i.versionName, it) },
             fail = {
                 updating = false
-                update.text = tr("Не получилось обновить: $it. OK: ещё раз", "Update failed: $it. OK to retry")
+                update.text = Str.s(R.string.main_update_failed_ok_to_retry, it)
             })
     }
 

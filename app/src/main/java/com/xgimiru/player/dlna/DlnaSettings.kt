@@ -6,8 +6,9 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import com.xgimiru.player.ui.tr
 import java.util.UUID
+import com.xgimiru.player.R
+import com.xgimiru.player.ui.Str
 
 /** Настройка «Трансляция с телефона» (DLNA) и постоянный идентификатор устройства. */
 object DlnaSettings {
@@ -37,7 +38,7 @@ object DlnaSettings {
 
     fun friendlyName(ctx: Context): String {
         val d = deviceName(ctx).take(48)
-        return tr("Lumen Play на $d", "Lumen Play on $d")
+        return Str.s(R.string.dlna_lumen_play_on, d)
     }
 
     /** Без разрешения «поверх других окон» Android не даёт открыть плеер, пока Lumen Play в фоне. */

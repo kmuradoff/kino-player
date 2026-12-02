@@ -5,7 +5,6 @@ import android.content.Context
 import android.net.Uri
 import android.system.Os
 import com.xgimiru.player.torrent.TorrentFiles
-import com.xgimiru.player.ui.tr
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -15,6 +14,7 @@ import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.URL
 import java.util.concurrent.TimeUnit
+import com.xgimiru.player.ui.Str
 
 /**
  * Built-in TorrServer settings. Lumen Play plays torrent links that other apps (Lampa) hand over, the engine
@@ -89,7 +89,7 @@ class EngineProcess(
             }
             if (System.currentTimeMillis() > deadline) {
                 stop {}
-                throw IOException(tr("движок не ответил за ${timeoutMs / 1000} с", "the engine did not answer in ${timeoutMs / 1000} s"))
+                throw IOException(Str.s(R.string.torr_the_engine_did_not_answer, timeoutMs / 1000))
             }
             Thread.sleep(pollMs)
         }
@@ -110,9 +110,8 @@ class EngineProcess(
         /** Plain reason from the last lines of the engine log. */
         fun failure(tail: List<String>, port: Int, sharedPort: Int): String = when {
             tail.any { "cannot bind HTTP port" in it || "already in use" in it } ->
-                tr("порт $port занят", "port $port is busy") +
-                    (if (port == sharedPort) tr(": наверное, работает отдельный TorrServe", ": another TorrServe probably runs") else "")
-            else -> tr("движок остановился сразу после запуска", "the engine stopped right after the start") +
+                if (port == sharedPort) Str.s(R.string.torr_port_is_busy_shared, port) else Str.s(R.string.torr_port_is_busy, port)
+            else -> Str.s(R.string.torr_the_engine_stopped_right_after) +
                 (tail.lastOrNull { it.isNotBlank() }?.let { ": " + it.takeLast(120) } ?: "")
         }
     }
@@ -192,7 +191,7 @@ object TorrEngine {
         val wanted = if (TorrSettings.shared(app)) SHARED_PORT else 0
         if (isRunning && (wanted == 0 || port == wanted)) return base()
         stopLocked()
-        if (!isAvailable(app)) throw IOException(tr("встроенного движка нет в этой сборке", "this build has no built-in engine"))
+        if (!isAvailable(app)) throw IOException(Str.s(R.string.torr_this_build_has_no_built))
         killStale()
         val dir = File(app.filesDir, "torrserver").apply { mkdirs() }
         val p = if (wanted != 0) wanted else freePort()
@@ -293,7 +292,7 @@ object TorrApi {
             if (code !in 200..299) {
                 val err = runCatching { c.errorStream?.bufferedReader()?.use { it.readText() } }.getOrNull()
                 val msg = err?.let { runCatching { JSONObject(it).optString("error") }.getOrNull() }
-                throw IOException(msg?.takeIf { it.isNotBlank() } ?: tr("сервер ответил $code", "the server answered $code"))
+                throw IOException(msg?.takeIf { it.isNotBlank() } ?: Str.s(R.string.torr_the_server_answered, code))
             }
             return c.inputStream.bufferedReader().use { it.readText() }
         } finally {

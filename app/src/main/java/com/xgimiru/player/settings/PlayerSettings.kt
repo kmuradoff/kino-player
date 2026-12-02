@@ -1,5 +1,10 @@
 package com.xgimiru.player.settings
 
+import com.xgimiru.player.R
+import com.xgimiru.player.ui.Str
+import com.xgimiru.player.media.Badges
+import java.util.Locale
+
 /** Storage behind the player settings: SharedPreferences on the device, a map in tests. */
 interface Store {
     fun get(key: String): String?
@@ -11,30 +16,42 @@ class MapStore(val map: MutableMap<String, String> = HashMap()) : Store {
     override fun put(key: String, value: String?) { if (value == null) map.remove(key) else map[key] = value }
 }
 
-enum class Section(val ru: String, val en: String) {
-    VIDEO("Видео", "Video"),
-    AUDIO("Звук", "Audio"),
-    SUBTITLES("Субтитры", "Subtitles"),
-    INTERFACE("Интерфейс", "Interface"),
+enum class Section(private val res: Int) {
+    VIDEO(R.string.video),
+    AUDIO(R.string.audio),
+    SUBTITLES(R.string.subtitles),
+    INTERFACE(R.string.settings_interface),
+    ;
+
+    val title: String get() = Str.s(res)
 }
 
-class Option(val value: String, val ru: String = value, val en: String = ru)
+/** One value of a choice: its text from the resources ([res]), a text that reads the same in every language ([plain]), or the value itself. */
+class Option(val value: String, private val res: Int = 0, private val plain: String? = null, private val text: (() -> String)? = null) {
+    val label: String get() = when {
+        res != 0 -> Str.s(res)
+        text != null -> text.invoke()
+        else -> plain ?: value
+    }
+}
 
 /** One row of the settings screen. [shownIf] hides rows that make no sense now (formats without passthrough). */
-sealed class Setting(val key: String, val section: Section, val ru: String, val en: String, val shownIf: ((Settings) -> Boolean)?)
+sealed class Setting(val key: String, val section: Section, private val titleRes: Int, val shownIf: ((Settings) -> Boolean)?) {
+    val title: String get() = Str.s(titleRes)
+}
 
-class Choice(key: String, section: Section, ru: String, en: String, val options: List<Option>, val default: String,
-             shownIf: ((Settings) -> Boolean)? = null) : Setting(key, section, ru, en, shownIf) {
+class Choice(key: String, section: Section, title: Int, val options: List<Option>, val default: String,
+             shownIf: ((Settings) -> Boolean)? = null) : Setting(key, section, title, shownIf) {
     init { require(options.any { it.value == default }) { "default of $key is not an option" } }
     fun option(value: String) = options.first { it.value == value }
 }
 
-class Toggle(key: String, section: Section, ru: String, en: String, val default: Boolean,
-             shownIf: ((Settings) -> Boolean)? = null) : Setting(key, section, ru, en, shownIf)
+class Toggle(key: String, section: Section, title: Int, val default: Boolean,
+             shownIf: ((Settings) -> Boolean)? = null) : Setting(key, section, title, shownIf)
 
 /** A number changed with Left / Right. [unit] "ms" or "s100" (shown in seconds, stored in ms). */
-class Stepper(key: String, section: Section, ru: String, en: String, val min: Int, val max: Int, val step: Int,
-              val default: Int, val unit: String, shownIf: ((Settings) -> Boolean)? = null) : Setting(key, section, ru, en, shownIf) {
+class Stepper(key: String, section: Section, title: Int, val min: Int, val max: Int, val step: Int,
+              val default: Int, val unit: String, shownIf: ((Settings) -> Boolean)? = null) : Setting(key, section, title, shownIf) {
     fun clamp(v: Int) = (v.coerceIn(min, max) - min) / step * step + min
 }
 
@@ -46,12 +63,8 @@ class Stepper(key: String, section: Section, ru: String, en: String, val min: In
  */
 object K {
     private val LANGS = listOf(
-        Option("ru", "Русский", "Russian"), Option("en", "Английский", "English"), Option("uk", "Украинский", "Ukrainian"),
-        Option("kk", "Казахский", "Kazakh"), Option("de", "Немецкий", "German"), Option("fr", "Французский", "French"),
-        Option("es", "Испанский", "Spanish"), Option("it", "Итальянский", "Italian"), Option("pt", "Португальский", "Portuguese"),
-        Option("pl", "Польский", "Polish"), Option("tr", "Турецкий", "Turkish"), Option("ja", "Японский", "Japanese"),
-        Option("ko", "Корейский", "Korean"), Option("zh", "Китайский", "Chinese"),
-    )
+        "ru", "en", "uk", "kk", "de", "fr", "es", "it", "pt", "pl", "tr", "ja", "ko", "zh",
+    ).map { c -> Option(c, text = { Badges.langName(c).replaceFirstChar { it.titlecase(Locale.getDefault()) } }) }
     private val V = Section.VIDEO
     private val A = Section.AUDIO
     private val S = Section.SUBTITLES
@@ -59,101 +72,101 @@ object K {
     private fun ptOn(s: Settings) = s.bool(PASSTHROUGH)
 
     // ── Video ──
-    val DECODER = Choice("decoder", V, "Декодер видео", "Video decoder", listOf(
-        Option("auto", "Аппаратный, при ошибке программный", "Hardware, software on error"),
-        Option("hw", "Только аппаратный", "Hardware only"),
-        Option("sw", "Программный", "Software")), "auto")
-    val TUNNELING = Toggle("tunneling", V, "Туннельный режим", "Tunnelled playback", false)
-    val DV5 = Choice("doviHdr", V, "Dolby Vision профиль 5", "Dolby Vision profile 5", listOf(
-        Option("false", "SDR, свой тон-маппинг", "SDR, own tone mapping"),
-        Option("true", "HDR10 на проектор", "HDR10 to the display")), "false")
-    val SCALE = Choice("scaleMode", V, "Масштаб", "Zoom", listOf(
-        Option("0", "Целиком", "Fit"), Option("1", "Заполнить, обрезать края", "Fill, crop edges"),
-        Option("2", "Растянуть", "Stretch")), "0")
-    val ASPECT = Choice("aspect", V, "Соотношение сторон", "Aspect ratio", listOf(
-        Option("auto", "Как в файле", "From the file"), Option("16:9", "16:9"), Option("4:3", "4:3"),
-        Option("21:9", "21:9"), Option("1.85", "1,85:1", "1.85:1"), Option("2.35", "2,35:1", "2.35:1")), "auto")
-    val RESUME = Choice("resume", V, "Продолжать с места остановки", "Resume where you stopped", listOf(
-        Option("resume", "Да", "Yes"), Option("ask", "Спрашивать", "Ask"), Option("start", "Нет, с начала", "No, from the start")), "resume")
-    val SEEK_STEP = Choice("seekStep", V, "Шаг перемотки", "Seek step", listOf(
-        Option("5", "5 с", "5 s"), Option("10", "10 с", "10 s"), Option("15", "15 с", "15 s"), Option("20", "20 с", "20 s"),
-        Option("30", "30 с", "30 s"), Option("60", "1 мин", "1 min")), "10")
-    val SEEK_ACCEL = Toggle("seekAccel", V, "Ускорять перемотку при удержании", "Faster seeking while held", true)
-    val BIG_STEP = Choice("bigStep", V, "Большой шаг", "Big step", listOf(
-        Option("60", "1 мин", "1 min"), Option("300", "5 мин", "5 min"), Option("600", "10 мин", "10 min")), "300")
-    val SPEED = Choice("speedStart", V, "Скорость при запуске", "Speed at start", listOf(
-        Option("normal", "Обычная", "Normal"), Option("last", "Как в прошлый раз", "As last time")), "normal")
-    val AUTO_NEXT = Toggle("autoNext", V, "Следующая серия сама", "Play the next episode", true)
+    val DECODER = Choice("decoder", V, R.string.set_decoder, listOf(
+        Option("auto", R.string.set_decoder_auto),
+        Option("hw", R.string.set_decoder_hw),
+        Option("sw", R.string.set_decoder_sw)), "auto")
+    val TUNNELING = Toggle("tunneling", V, R.string.set_tunneling, false)
+    val DV5 = Choice("doviHdr", V, R.string.set_dovi_hdr, listOf(
+        Option("false", R.string.set_dovi_hdr_false),
+        Option("true", R.string.set_dovi_hdr_true)), "false")
+    val SCALE = Choice("scaleMode", V, R.string.set_scale_mode, listOf(
+        Option("0", R.string.set_scale_mode_0), Option("1", R.string.set_scale_mode_1),
+        Option("2", R.string.set_scale_mode_2)), "0")
+    val ASPECT = Choice("aspect", V, R.string.set_aspect, listOf(
+        Option("auto", R.string.set_aspect_auto), Option("16:9"), Option("4:3"),
+        Option("21:9"), Option("1.85", R.string.set_aspect_1_85), Option("2.35", R.string.set_aspect_2_35)), "auto")
+    val RESUME = Choice("resume", V, R.string.set_resume, listOf(
+        Option("resume", R.string.set_resume_resume), Option("ask", R.string.set_resume_ask), Option("start", R.string.set_resume_start)), "resume")
+    val SEEK_STEP = Choice("seekStep", V, R.string.set_seek_step, listOf(
+        Option("5", R.string.set_seek_step_5), Option("10", R.string.set_seek_step_10), Option("15", R.string.set_seek_step_15), Option("20", R.string.set_seek_step_20),
+        Option("30", R.string.set_seek_step_30), Option("60", R.string.set_seek_step_60)), "10")
+    val SEEK_ACCEL = Toggle("seekAccel", V, R.string.set_seek_accel, true)
+    val BIG_STEP = Choice("bigStep", V, R.string.set_big_step, listOf(
+        Option("60", R.string.set_big_step_60), Option("300", R.string.set_big_step_300), Option("600", R.string.set_big_step_600)), "300")
+    val SPEED = Choice("speedStart", V, R.string.set_speed_start, listOf(
+        Option("normal", R.string.set_speed_start_normal), Option("last", R.string.set_speed_start_last)), "normal")
+    val AUTO_NEXT = Toggle("autoNext", V, R.string.set_auto_next, true)
 
     // ── Audio ──
-    val AUDIO_LANG = Choice("audioLang", A, "Язык звука", "Audio language",
-        listOf(Option("system", "Как в системе", "System language"), Option("original", "Оригинал (как в файле)", "Original (from the file)")) + LANGS, "system")
-    val PASSTHROUGH = Toggle("passthrough", A, "Передавать звук на ресивер", "Passthrough to the receiver", true)
-    val PT_AC3 = Toggle("ptAc3", A, "Dolby Digital (AC3)", "Dolby Digital (AC3)", true, ::ptOn)
-    val PT_EAC3 = Toggle("ptEac3", A, "Dolby Digital Plus (E-AC3)", "Dolby Digital Plus (E-AC3)", true, ::ptOn)
-    val PT_ATMOS = Toggle("ptAtmos", A, "Dolby Atmos в E-AC3", "Dolby Atmos in E-AC3", true, ::ptOn)
-    val PT_TRUEHD = Toggle("ptTrueHd", A, "Dolby TrueHD и Atmos", "Dolby TrueHD and Atmos", true, ::ptOn)
-    val PT_DTS = Toggle("ptDts", A, "DTS", "DTS", true, ::ptOn)
-    val PT_DTSHD = Toggle("ptDtsHd", A, "DTS-HD", "DTS-HD", true, ::ptOn)
-    val DOWNMIX = Toggle("downmix", A, "Сводить в стерео", "Downmix to stereo", false)
-    val AUDIO_DELAY = Stepper("audioDelay", A, "Задержка звука", "Audio delay", -2000, 2000, 25, 0, "ms")
-    val BOOST = Choice("boost", A, "Усиление громкости", "Volume boost", listOf(
-        Option("0", "Выключено", "Off"), Option("3", "+3 дБ", "+3 dB"), Option("6", "+6 дБ", "+6 dB"),
-        Option("9", "+9 дБ", "+9 dB"), Option("12", "+12 дБ", "+12 dB")), "0")
-    val NIGHT = Toggle("night", A, "Ночной режим", "Night mode", false)
+    val AUDIO_LANG = Choice("audioLang", A, R.string.set_audio_lang,
+        listOf(Option("system", R.string.set_audio_lang_system), Option("original", R.string.set_audio_lang_original)) + LANGS, "system")
+    val PASSTHROUGH = Toggle("passthrough", A, R.string.set_passthrough, true)
+    val PT_AC3 = Toggle("ptAc3", A, R.string.set_pt_ac3, true, ::ptOn)
+    val PT_EAC3 = Toggle("ptEac3", A, R.string.set_pt_eac3, true, ::ptOn)
+    val PT_ATMOS = Toggle("ptAtmos", A, R.string.set_pt_atmos, true, ::ptOn)
+    val PT_TRUEHD = Toggle("ptTrueHd", A, R.string.set_pt_true_hd, true, ::ptOn)
+    val PT_DTS = Toggle("ptDts", A, R.string.set_pt_dts, true, ::ptOn)
+    val PT_DTSHD = Toggle("ptDtsHd", A, R.string.set_pt_dts_hd, true, ::ptOn)
+    val DOWNMIX = Toggle("downmix", A, R.string.set_downmix, false)
+    val AUDIO_DELAY = Stepper("audioDelay", A, R.string.set_audio_delay, -2000, 2000, 25, 0, "ms")
+    val BOOST = Choice("boost", A, R.string.set_boost, listOf(
+        Option("0", R.string.set_boost_0), Option("3", R.string.set_boost_3), Option("6", R.string.set_boost_6),
+        Option("9", R.string.set_boost_9), Option("12", R.string.set_boost_12)), "0")
+    val NIGHT = Toggle("night", A, R.string.set_night, false)
 
     // ── Subtitles ──
-    val SUB_LANG = Choice("subLang", S, "Показывать субтитры", "Show subtitles",
-        listOf(Option("file", "Как отмечено в файле", "As marked in the file"), Option("forced", "Только надписи", "Forced only"),
-            Option("off", "Не показывать", "Off"), Option("system", "На языке системы", "In the system language")) + LANGS, "file")
-    val SUB_LANG2 = Choice("subLang2", S, "Запасной язык", "Second language",
-        listOf(Option("none", "Нет", "None")) + LANGS, "none") { it.string(SUB_LANG) !in setOf("file", "forced", "off") }
-    val SUB_AUTO = Toggle("subAuto", S, "Внешние субтитры рядом с файлом", "External subtitles next to the file", true)
-    val SUB_ENCODING = Choice("subEncoding", S, "Кодировка", "Character set", listOf(
-        Option("auto", "Определять сама", "Detect"), Option("UTF-8"), Option("windows-1251", "Кириллица (Windows-1251)", "Cyrillic (Windows-1251)"),
-        Option("KOI8-R", "Кириллица (KOI8-R)", "Cyrillic (KOI8-R)"), Option("IBM866", "Кириллица (DOS 866)", "Cyrillic (DOS 866)"),
-        Option("windows-1252", "Западная (Windows-1252)", "Western (Windows-1252)"),
-        Option("windows-1250", "Центральная Европа (Windows-1250)", "Central European (Windows-1250)"),
-        Option("windows-1253", "Греческая (Windows-1253)", "Greek (Windows-1253)"),
-        Option("windows-1254", "Турецкая (Windows-1254)", "Turkish (Windows-1254)"),
-        Option("windows-1255", "Иврит (Windows-1255)", "Hebrew (Windows-1255)"),
-        Option("windows-1256", "Арабская (Windows-1256)", "Arabic (Windows-1256)"),
-        Option("GB18030", "Китайская упрощённая (GB18030)", "Chinese simplified (GB18030)"),
-        Option("Big5", "Китайская традиционная (Big5)", "Chinese traditional (Big5)"),
-        Option("Shift_JIS", "Японская (Shift_JIS)", "Japanese (Shift_JIS)"),
-        Option("EUC-KR", "Корейская (EUC-KR)", "Korean (EUC-KR)")), "auto")
-    val SUB_SIZE = Choice("subSize", S, "Размер", "Size", listOf(
-        Option("70", "Очень мелкий", "Smallest"), Option("85", "Мелкий", "Small"), Option("100", "Обычный", "Normal"),
-        Option("115", "Крупный", "Large"), Option("135", "Очень крупный", "Larger"), Option("160", "Огромный", "Largest")), "115")
-    val SUB_COLOR = Choice("subColor", S, "Цвет", "Colour", listOf(
-        Option("white", "Белый", "White"), Option("yellow", "Жёлтый", "Yellow"), Option("grey", "Светло-серый", "Light grey"),
-        Option("cyan", "Голубой", "Cyan"), Option("green", "Зелёный", "Green")), "white")
-    val SUB_BACK = Choice("subBack", S, "Фон", "Background", listOf(
-        Option("none", "Без фона", "None"), Option("half", "Полупрозрачный", "Translucent"), Option("solid", "Чёрный", "Black")), "none")
-    val SUB_EDGE = Choice("subEdge", S, "Обводка", "Edge", listOf(
-        Option("outline", "Контур", "Outline"), Option("shadow", "Тень", "Drop shadow"), Option("raised", "Объём", "Raised"),
-        Option("none", "Без обводки", "None")), "outline")
-    val SUB_BOLD = Toggle("subBold", S, "Жирный шрифт", "Bold text", true)
-    val SUB_POSITION = Choice("subPosition", S, "Отступ снизу", "Bottom margin", listOf(
-        Option("2", "2 %"), Option("4", "4 %"), Option("6", "6 %"), Option("8", "8 %"), Option("10", "10 %"),
-        Option("15", "15 %"), Option("20", "20 %")), "6")
-    val SUB_DELAY = Stepper("subDelay", S, "Задержка субтитров", "Subtitle delay", -10000, 10000, 100, 0, "s100")
-    val SUB_STYLES = Toggle("subStyles", S, "Стиль из файла (ASS)", "Styles from the file (ASS)", false)
+    val SUB_LANG = Choice("subLang", S, R.string.set_sub_lang,
+        listOf(Option("file", R.string.set_sub_lang_file), Option("forced", R.string.set_sub_lang_forced),
+            Option("off", R.string.set_sub_lang_off), Option("system", R.string.set_sub_lang_system)) + LANGS, "file")
+    val SUB_LANG2 = Choice("subLang2", S, R.string.set_sub_lang2,
+        listOf(Option("none", R.string.set_sub_lang2_none)) + LANGS, "none") { it.string(SUB_LANG) !in setOf("file", "forced", "off") }
+    val SUB_AUTO = Toggle("subAuto", S, R.string.set_sub_auto, true)
+    val SUB_ENCODING = Choice("subEncoding", S, R.string.set_sub_encoding, listOf(
+        Option("auto", R.string.set_sub_encoding_auto), Option("UTF-8"), Option("windows-1251", R.string.set_sub_encoding_windows_1251),
+        Option("KOI8-R", R.string.set_sub_encoding_koi8_r), Option("IBM866", R.string.set_sub_encoding_ibm866),
+        Option("windows-1252", R.string.set_sub_encoding_windows_1252),
+        Option("windows-1250", R.string.set_sub_encoding_windows_1250),
+        Option("windows-1253", R.string.set_sub_encoding_windows_1253),
+        Option("windows-1254", R.string.set_sub_encoding_windows_1254),
+        Option("windows-1255", R.string.set_sub_encoding_windows_1255),
+        Option("windows-1256", R.string.set_sub_encoding_windows_1256),
+        Option("GB18030", R.string.set_sub_encoding_gb18030),
+        Option("Big5", R.string.set_sub_encoding_big5),
+        Option("Shift_JIS", R.string.set_sub_encoding_shift_jis),
+        Option("EUC-KR", R.string.set_sub_encoding_euc_kr)), "auto")
+    val SUB_SIZE = Choice("subSize", S, R.string.set_sub_size, listOf(
+        Option("70", R.string.set_sub_size_70), Option("85", R.string.set_sub_size_85), Option("100", R.string.set_sub_size_100),
+        Option("115", R.string.set_sub_size_115), Option("135", R.string.set_sub_size_135), Option("160", R.string.set_sub_size_160)), "115")
+    val SUB_COLOR = Choice("subColor", S, R.string.set_sub_color, listOf(
+        Option("white", R.string.set_sub_color_white), Option("yellow", R.string.set_sub_color_yellow), Option("grey", R.string.set_sub_color_grey),
+        Option("cyan", R.string.set_sub_color_cyan), Option("green", R.string.set_sub_color_green)), "white")
+    val SUB_BACK = Choice("subBack", S, R.string.set_sub_back, listOf(
+        Option("none", R.string.set_sub_back_none), Option("half", R.string.set_sub_back_half), Option("solid", R.string.set_sub_back_solid)), "none")
+    val SUB_EDGE = Choice("subEdge", S, R.string.set_sub_edge, listOf(
+        Option("outline", R.string.set_sub_edge_outline), Option("shadow", R.string.set_sub_edge_shadow), Option("raised", R.string.set_sub_edge_raised),
+        Option("none", R.string.set_sub_edge_none)), "outline")
+    val SUB_BOLD = Toggle("subBold", S, R.string.set_sub_bold, true)
+    val SUB_POSITION = Choice("subPosition", S, R.string.set_sub_position, listOf(
+        Option("2", plain = "2 %"), Option("4", plain = "4 %"), Option("6", plain = "6 %"), Option("8", plain = "8 %"), Option("10", plain = "10 %"),
+        Option("15", plain = "15 %"), Option("20", plain = "20 %")), "6")
+    val SUB_DELAY = Stepper("subDelay", S, R.string.set_sub_delay, -10000, 10000, 100, 0, "s100")
+    val SUB_STYLES = Toggle("subStyles", S, R.string.set_sub_styles, false)
 
     // ── Interface ──
-    val OSD_TIMEOUT = Choice("osdTimeout", I, "Скрывать панель через", "Hide the bar after", listOf(
-        Option("2000", "2 с", "2 s"), Option("3500", "3,5 с", "3.5 s"), Option("5000", "5 с", "5 s"),
-        Option("8000", "8 с", "8 s"), Option("15000", "15 с", "15 s")), "3500")
-    val INFO = Toggle("infoChips", I, "Сведения о видео и звуке", "Video and audio details", true)
-    val CLOCK = Toggle("osdClock", I, "Часы и время окончания", "Clock and end time", true)
-    val KEY_OK = Choice("keyOk", I, "Кнопка OK", "OK button", listOf(
-        Option("pause", "Пауза и продолжение", "Pause and play"), Option("menu", "Открыть меню", "Open the menu")), "pause")
+    val OSD_TIMEOUT = Choice("osdTimeout", I, R.string.set_osd_timeout, listOf(
+        Option("2000", R.string.set_osd_timeout_2000), Option("3500", R.string.set_osd_timeout_3500), Option("5000", R.string.set_osd_timeout_5000),
+        Option("8000", R.string.set_osd_timeout_8000), Option("15000", R.string.set_osd_timeout_15000)), "3500")
+    val INFO = Toggle("infoChips", I, R.string.set_info_chips, true)
+    val CLOCK = Toggle("osdClock", I, R.string.set_osd_clock, true)
+    val KEY_OK = Choice("keyOk", I, R.string.set_key_ok, listOf(
+        Option("pause", R.string.set_key_ok_pause), Option("menu", R.string.set_key_ok_menu)), "pause")
     /** Dark by default: films are watched in the dark, and the player must not look like the light Home. */
-    val THEME = Choice("theme", I, "Тема", "Theme", listOf(
-        Option("dark", "Тёмная", "Dark"), Option("light", "Светлая", "Light")), "dark")
-    val KEY_UPDOWN = Choice("keyUpDown", I, "Кнопки вверх и вниз", "Up and Down buttons", listOf(
-        Option("menu", "Вниз: меню, вверх: панель", "Down: menu, Up: bar"),
-        Option("seek", "Большой шаг перемотки", "Big seek step")), "menu")
+    val THEME = Choice("theme", I, R.string.set_theme, listOf(
+        Option("dark", R.string.set_theme_dark), Option("light", R.string.set_theme_light)), "dark")
+    val KEY_UPDOWN = Choice("keyUpDown", I, R.string.set_key_up_down, listOf(
+        Option("menu", R.string.set_key_up_down_menu),
+        Option("seek", R.string.set_key_up_down_seek)), "menu")
 
     val ALL: List<Setting> = listOf(
         DECODER, TUNNELING, DV5, SCALE, ASPECT, RESUME, SEEK_STEP, SEEK_ACCEL, BIG_STEP, SPEED, AUTO_NEXT,
@@ -182,10 +195,10 @@ class Settings(private val store: Store) {
     fun reset() = K.ALL.forEach { store.put(it.key, null) }
 
     /** Text of the current value for the row. */
-    fun label(x: Setting, ru: Boolean): String = when (x) {
-        is Choice -> x.option(string(x)).let { if (ru) it.ru else it.en }
-        is Toggle -> if (bool(x)) (if (ru) "Вкл." else "On") else (if (ru) "Выкл." else "Off")
-        is Stepper -> stepLabel(x, int(x), ru)
+    fun label(x: Setting): String = when (x) {
+        is Choice -> x.option(string(x)).label
+        is Toggle -> Str.s(if (bool(x)) R.string.set_on else R.string.set_off)
+        is Stepper -> stepLabel(x, int(x))
     }
 
     // typed shortcuts used by the player
@@ -206,13 +219,11 @@ class Settings(private val store: Store) {
             else -> a.toFloatOrNull()
         }
 
-        fun stepLabel(s: Stepper, v: Int, ru: Boolean): String {
+        /** "+1.5 s", "\u221225 ms" (a minus sign, the decimal mark of the interface language). */
+        fun stepLabel(s: Stepper, v: Int): String {
             val sign = if (v > 0) "+" else if (v < 0) "\u2212" else ""
             val a = kotlin.math.abs(v)
-            return if (s.unit == "s100") {
-                val txt = "%d%s%d".format(a / 1000, if (ru) "," else ".", a % 1000 / 100)
-                sign + txt + (if (ru) " с" else " s")
-            } else sign + a + (if (ru) " мс" else " ms")
+            return sign + if (s.unit == "s100") Str.s(R.string.set_step_seconds, a / 1000.0) else Str.s(R.string.set_step_ms, a)
         }
     }
 }

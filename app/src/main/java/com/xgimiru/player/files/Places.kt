@@ -7,48 +7,51 @@ import android.os.storage.StorageManager
 import com.xgimiru.player.media.Fmt
 import com.xgimiru.player.net.NetShares
 import com.xgimiru.player.net.ShareUri
-import com.xgimiru.player.ui.tr
 import java.io.File
+import com.xgimiru.player.R
+import com.xgimiru.player.ui.Str
 
 /** Where videos live: USB sticks and the device storage by name, saved network folders. */
 object Places {
     class Volume(val id: String, val name: String, val dir: File, val primary: Boolean)
 
-    val ru get() = tr("ru", "en") == "ru"
 
     fun volumes(ctx: Context): List<Volume> {
         val sm = ctx.getSystemService(StorageManager::class.java)
         return sm.storageVolumes.mapNotNull { v ->
             val f = v.directory ?: return@mapNotNull null
             if (!f.canRead()) return@mapNotNull null
-            val name = if (v.isPrimary) tr("Память устройства", "Device storage") else usbName(v.getDescription(ctx) ?: "")
+            val name = if (v.isPrimary) Str.s(R.string.places_device_storage) else usbName(v.getDescription(ctx) ?: "")
             Volume("vol:" + f.path, name, f, v.isPrimary)
         }.sortedBy { it.primary }
     }
 
-    /** "KINGSTON" -> "Флешка KINGSTON", a system name that already says USB stays as it is. */
+    /** "KINGSTON" -> "USB KINGSTON", a system name that already says USB stays as it is. */
+    /** Words a system volume name uses for a USB drive, in the languages its names come in (English and Russian). */
+    private val USB_WORDS = Regex("(?i)usb|накопител|флеш|drive|stick|disk|диск") // i18n-data: matches Russian volume names, never shown
+
     fun usbName(label: String): String {
         val l = label.trim()
-        if (l.isEmpty()) return tr("Флешка", "USB stick")
-        if (Regex("(?i)usb|накопител|флеш|drive|stick|disk|диск").containsMatchIn(l)) return l
-        return tr("Флешка ", "USB ") + l
+        if (l.isEmpty()) return Str.s(R.string.places_usb_stick)
+        if (USB_WORDS.containsMatchIn(l)) return l
+        return Str.s(R.string.places_usb_named, l)
     }
 
     fun free(dir: File): String? = runCatching {
         val s = StatFs(dir.path)
-        Fmt.free(s.availableBytes, s.totalBytes, ru)
+        Fmt.free(s.availableBytes, s.totalBytes)
     }.getOrNull()
 
-    /** "Общая папка · 192.168.1.20". */
+    /** "Shared folder · 192.168.1.20". */
     fun shareSub(uri: String): String {
         val host = ShareUri.server(uri)?.substringAfter("://") ?: ""
         val kind = when (uri.substringBefore("://").lowercase()) {
-            "smb" -> tr("Общая папка", "Shared folder")
+            "smb" -> Str.s(R.string.places_shared_folder)
             "nfs" -> "NFS"
             "ftp", "ftps" -> "FTP"
             "sftp" -> "SFTP"
-            "upnp" -> tr("Медиасервер", "Media server")
-            else -> tr("Папка в сети", "Network folder")
+            "upnp" -> Str.s(R.string.places_media_server)
+            else -> Str.s(R.string.network_folder)
         }
         return if (host.isEmpty()) kind else "$kind · $host"
     }

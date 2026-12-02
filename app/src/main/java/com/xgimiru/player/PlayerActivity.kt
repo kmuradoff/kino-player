@@ -26,9 +26,9 @@ import com.xgimiru.player.settings.K
 import com.xgimiru.player.settings.Settings
 import com.xgimiru.player.settings.Stepper
 import com.xgimiru.player.settings.playerSettings
-import com.xgimiru.player.ui.tr
 import android.app.AlertDialog
 import android.graphics.drawable.GradientDrawable
+import com.xgimiru.player.ui.Str
 
 /**
  * Плеер Lumen Play. Играет всегда Media3, libVLC только там, где Media3 не может (см. [EngineRules]):
@@ -212,7 +212,7 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
         sheet = com.xgimiru.player.ui.PlayerSheet(this)
         (findViewById<View>(R.id.root) as android.widget.FrameLayout).addView(sheet, android.widget.FrameLayout.LayoutParams(-1, -1))
         net.visibility = View.GONE
-        findViewById<TextView>(R.id.hint).text = tr("Вниз: субтитры, звук, картинка", "Down: subtitles, sound, picture")
+        findViewById<TextView>(R.id.hint).text = Str.s(R.string.player_down_subtitles_sound_picture)
     }
 
     private fun prefs() = getSharedPreferences("player", MODE_PRIVATE)
@@ -261,16 +261,16 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
         }
         resumedFrom = startPos.takeIf { it > 0 && explicit == null }
         play(index, startPos)
-        resumedFrom?.let { showToast(tr("Продолжаем с ${Time.format(it)}", "Resuming from ${Time.format(it)}"),
-            tr("Вверх: смотреть с начала", "Up: watch from the start"), 5000) }
+        resumedFrom?.let { showToast(Str.s(R.string.player_resuming_from, Time.format(it)),
+            Str.s(R.string.player_up_watch_from_the_start), 5000) }
     }
 
     /** «Спрашивать»: продолжить или с начала, до запуска видео. */
     private fun askResume(pos: Long) {
         AlertDialog.Builder(this, R.style.Lumen_Dialog)
             .setTitle(current()?.title)
-            .setPositiveButton(tr("Продолжить с ${Time.format(pos)}", "Resume from ${Time.format(pos)}")) { _, _ -> play(index, pos) }
-            .setNegativeButton(tr("С начала", "From the start")) { _, _ -> play(index, 0) }
+            .setPositiveButton(Str.s(R.string.player_resume_from, Time.format(pos))) { _, _ -> play(index, pos) }
+            .setNegativeButton(Str.s(R.string.player_from_the_start)) { _, _ -> play(index, 0) }
             .setOnCancelListener { finishWithResult() }
             .show()
     }
@@ -370,7 +370,7 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
                     play(i, startMs, forced)
                 }.onFailure {
                     onBuffering(false, 100)
-                    errorText.text = tr("TorrServer не запустился: ", "TorrServer did not start: ") + it.message
+                    errorText.text = Str.s(R.string.player_torrserver_did_not_start, it.message)
                     error.visibility = View.VISIBLE
                 }
             }
@@ -409,7 +409,7 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
         paused = true
         showControls(0)
         onStateChanged()
-        showToast(tr("Пауза: звук ушёл с Bluetooth", "Paused: the sound left Bluetooth"), tr("OK: продолжить", "OK: continue"), 5000)
+        showToast(Str.s(R.string.player_paused_the_sound_left_bluetooth), Str.s(R.string.player_ok_continue), 5000)
     }
 
     override fun onBuffering(active: Boolean, percent: Int) {
@@ -433,7 +433,7 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
     }
 
     private fun updateBufferText() {
-        bufferText.text = if (loadingPct in 1..99) "Загрузка  $loadingPct%" else "Загрузка"
+        bufferText.text = if (loadingPct in 1..99) Str.s(R.string.player_loading_pct, loadingPct) else Str.s(R.string.player_loading)
     }
 
     override fun onTracksChanged() = updateChips()
@@ -464,8 +464,7 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
                 handler.postDelayed({ if (!isFinishing) play(index, pos, keep()) }, 4000)
                 return
             }
-            errorText.text = tr("Торрент не успевает загружаться: у раздачи мало сидов или медленная сеть.",
-                "The torrent does not load fast enough: few seeders or a slow network.")
+            errorText.text = Str.s(R.string.player_the_torrent_does_not_load)
             error.visibility = View.VISIBLE
             return
         }
@@ -475,12 +474,12 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
             fellBack = true
             val pos = engine?.position?.takeIf { it > 0 } ?: startFrom
             play(index, pos, next)
-            showToast(if (next.why == EngineRules.Why.SMB_READ) tr("Эту папку в сети читаю через VLC", "Reading this network folder with VLC")
-                else tr("Этот формат играю через VLC", "Playing this format with VLC"), "", 3500)
+            showToast(if (next.why == EngineRules.Why.SMB_READ) Str.s(R.string.player_reading_this_network_folder_with)
+                else Str.s(R.string.player_playing_this_format_with_vlc), "", 3500)
             return
         }
         errorText.text = if (item != null && TorrEngine.isOwn(item.uri) && !TorrEngine.isRunning)
-            tr("TorrServer остановился", "TorrServer stopped") else message
+            Str.s(R.string.player_torrserver_stopped) else message
         error.visibility = View.VISIBLE
     }
 
@@ -507,7 +506,7 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
         remainingText.text = if (dur > 0) "\u2212" + Time.format(dur - shown) else ""
         endText.text = if (dur > 0 && cfg.bool(K.CLOCK)) {
             val left = ((dur - shown) / e.speed.coerceAtLeast(0.1f)).toLong()
-            tr("Закончится в ", "Ends at ") + clockFormat.format(Date(now.time + left))
+            Str.s(R.string.player_ends_at, clockFormat.format(Date(now.time + left)))
         } else ""
         if (buffering.visibility == View.VISIBLE) updateBufferText()
 
@@ -566,9 +565,9 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
         val need = neededMbit(s)
         val line = when {
             s == null -> ""
-            s.complete -> tr("загружено полностью", "fully loaded")
-            need > 0 -> tr("↓ %.1f из %.0f Мбит/с · пиров: %d", "↓ %.1f of %.0f Mbit/s · peers: %d").format(s.speedMbit, need, s.peers)
-            else -> tr("↓ %.1f Мбит/с · пиров: %d", "↓ %.1f Mbit/s · peers: %d").format(s.speedMbit, s.peers)
+            s.complete -> Str.s(R.string.player_fully_loaded)
+            need > 0 -> Str.s(R.string.player_torrent_speed_need, s.speedMbit, need, s.peers)
+            else -> Str.s(R.string.player_torrent_speed, s.speedMbit, s.peers)
         }
         net.text = line
         net.visibility = if (line.isEmpty()) View.GONE else View.VISIBLE
@@ -597,8 +596,8 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
         if (slowSince == 0L) { slowSince = now; return }
         if (now - slowSince < 30_000 || buffering.visibility != View.VISIBLE) return
         slowWarnedFor = uri
-        showToast(tr("Раздача медленнее фильма: %.0f из %.0f Мбит/с", "The torrent is slower than the film: %.0f of %.0f Mbit/s").format(s.speedMbit, need),
-            tr("Будут остановки. Выберите раздачу с большим числом сидов или полегче", "Expect pauses. Pick a torrent with more seeders or a lighter one"), 9000)
+        showToast(Str.s(R.string.player_torrent_slower, s.speedMbit, need),
+            Str.s(R.string.player_expect_pauses_pick_a_torrent), 9000)
     }
 
     private fun showTitles() {
@@ -606,10 +605,10 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
         val base = intent.getStringExtra("title")
         if (items.size > 1 && base != null && base != item.title) {
             title.text = base
-            subtitle.text = "${item.title}   ·   ${index + 1} из ${items.size}"
+            subtitle.text = Str.s(R.string.player_title_n_of, item.title, index + 1, items.size)
         } else {
             title.text = item.title
-            subtitle.text = if (items.size > 1) "${index + 1} из ${items.size}" else ""
+            subtitle.text = if (items.size > 1) Str.s(R.string.player_n_of, index + 1, items.size) else ""
         }
         subtitle.visibility = if (subtitle.text.isNullOrBlank()) View.GONE else View.VISIBLE
     }
@@ -620,7 +619,7 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
         val labels = if (!cfg.bool(K.INFO)) emptyList() else listOfNotNull(
             e.videoInfo(),
             e.audioInfo(),
-            e.textInfo()?.let { "Субтитры: $it" },
+            e.textInfo()?.let { Str.s(R.string.player_subtitles_chip, it) },
         )
         labels.forEachIndexed { i, text ->
             chips.addView(TextView(this).apply {
@@ -793,7 +792,7 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
             KeyEvent.KEYCODE_DPAD_UP -> {
                 if (resumedFrom != null && toast.alpha > 0f) {
                     eng.seekTo(0); hideToast.run()
-                    showToast(tr("Смотрим с начала", "Watching from the start"), "", 1500)
+                    showToast(Str.s(R.string.player_watching_from_the_start), "", 1500)
                 } else if (cfg.string(K.KEY_UPDOWN) == "seek") scrub(cfg.bigStepMs)
                 else showControls(5000)
             }
@@ -895,28 +894,27 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
 
     private fun buildPanel() {
         val eng = engine ?: return
-        val ru = tr("ru", "en") == "ru"
         fun opt(label: String, sel: Boolean = false, icon: Int? = null, value: String? = null, step: ((Int) -> String)? = null, click: (() -> Unit)? = null) =
             com.xgimiru.player.ui.PlayerSheet.Opt(label, sel, icon, value, step, click)
 
         val text = eng.textTracks()
         val subs = ArrayList<com.xgimiru.player.ui.PlayerSheet.Opt>()
-        subs += opt(tr("Выключены", "Off"), text.none { it.selected }) { eng.selectText(null); rebuildPanel(200) }
+        subs += opt(Str.s(R.string.player_off), text.none { it.selected }) { eng.selectText(null); rebuildPanel(200) }
         for (t in text) subs += opt(t.label, t.selected) { eng.selectText(t.id); rebuildPanel(200) }
-        if (current()?.uri?.scheme == "file") subs += opt(tr("Загрузить из файла", "Load from a file")) { pickSubtitles() }
+        if (current()?.uri?.scheme == "file") subs += opt(Str.s(R.string.player_load_from_a_file)) { pickSubtitles() }
 
         val audio = eng.audioTracks().map { t -> opt(t.label, t.selected) { eng.selectAudio(t.id); rebuildPanel(200) } }
-            .ifEmpty { listOf(opt(tr("Одна дорожка", "One track"), true)) }
+            .ifEmpty { listOf(opt(Str.s(R.string.player_one_track), true)) }
 
         val delays = listOf(
-            opt(tr("Звук", "Sound"), icon = R.drawable.ic_graphic_eq, value = Settings.stepLabel(K.AUDIO_DELAY, audioDelay, ru), step = { d ->
+            opt(Str.s(R.string.sound), icon = R.drawable.ic_graphic_eq, value = Settings.stepLabel(K.AUDIO_DELAY, audioDelay), step = { d ->
                 audioDelay = K.AUDIO_DELAY.clamp(audioDelay + d * K.AUDIO_DELAY.step)
                 engine?.setAudioDelay(audioDelay)
-                Settings.stepLabel(K.AUDIO_DELAY, audioDelay, ru)
+                Settings.stepLabel(K.AUDIO_DELAY, audioDelay)
             }),
-            opt(tr("Субтитры", "Subtitles"), icon = R.drawable.ic_subtitles, value = Settings.stepLabel(K.SUB_DELAY, subDelay, ru), step = { d ->
+            opt(Str.s(R.string.subtitles), icon = R.drawable.ic_subtitles, value = Settings.stepLabel(K.SUB_DELAY, subDelay), step = { d ->
                 setSubDelay(K.SUB_DELAY.clamp(subDelay + d * K.SUB_DELAY.step))
-                Settings.stepLabel(K.SUB_DELAY, subDelay, ru)
+                Settings.stepLabel(K.SUB_DELAY, subDelay)
             }),
         )
 
@@ -924,21 +922,21 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
         val quality = eng.videoTracks()
         if (quality.isNotEmpty()) {
             val cur = quality.indexOfFirst { it.selected }
-            pic += opt(tr("Качество", "Quality"), icon = R.drawable.ic_movie_info, value = quality.getOrNull(cur)?.label ?: tr("Авто", "Auto")) {
+            pic += opt(Str.s(R.string.quality), icon = R.drawable.ic_movie_info, value = quality.getOrNull(cur)?.label ?: Str.s(R.string.player_auto)) {
                 val n = cur + 1
                 eng.selectVideo(quality.getOrNull(n)?.id)
                 rebuildPanel(200)
             }
         }
-        pic += opt(tr("Масштаб", "Zoom"), icon = R.drawable.ic_aspect_ratio, value = cfg.label(K.SCALE, ru)) {
+        pic += opt(Str.s(R.string.player_zoom), icon = R.drawable.ic_aspect_ratio, value = cfg.label(K.SCALE)) {
             val o = K.SCALE.options; val v = o[(o.indexOfFirst { it.value == cfg.string(K.SCALE) } + 1) % o.size].value
             cfg.set(K.SCALE, v); eng.setScale(v.toInt()); rebuildPanel()
         }
-        pic += opt(tr("Пропорции", "Aspect"), icon = R.drawable.ic_crop_free, value = cfg.label(K.ASPECT, ru)) {
+        pic += opt(Str.s(R.string.player_aspect), icon = R.drawable.ic_crop_free, value = cfg.label(K.ASPECT)) {
             val o = K.ASPECT.options; val v = o[(o.indexOfFirst { it.value == cfg.string(K.ASPECT) } + 1) % o.size].value
             cfg.set(K.ASPECT, v); eng.setAspect(v); rebuildPanel()
         }
-        pic += opt(tr("Скорость", "Speed"), icon = R.drawable.ic_speed, value = speedLabel(eng.speed)) {
+        pic += opt(Str.s(R.string.speed), icon = R.drawable.ic_speed, value = speedLabel(eng.speed)) {
             val all = SPEEDS; val i = all.indexOfFirst { kotlin.math.abs(it - eng.speed) < 0.01f }
             eng.speed = all[(i + 1) % all.size]
             prefs().edit().putFloat("lastSpeed", eng.speed).apply()
@@ -946,7 +944,7 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
         }
         val exo = eng as? ExoEngine
         if (exo != null && exo.isDovi) pic += opt("Dolby Vision", icon = R.drawable.ic_movie_info,
-                value = if (exo.doviHdr) "HDR10" else tr("SDR", "SDR")) {
+                value = if (exo.doviHdr) "HDR10" else "SDR") {
             exo.doviHdr = !exo.doviHdr
             // the output mode is set when the layer is made: open the film again from the same place
             val pos = eng.position
@@ -954,26 +952,25 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
             closePanel()
             play(index, pos)
         }
-        pic += opt(tr("Сведения о видео", "Video details"), icon = R.drawable.ic_info, value = cfg.label(K.INFO, ru)) {
+        pic += opt(Str.s(R.string.player_video_details), icon = R.drawable.ic_info, value = cfg.label(K.INFO)) {
             cfg.set(K.INFO, !cfg.bool(K.INFO)); rebuildPanel()
         }
 
         val base = intent.getStringExtra("title")
         val raw = if (items.size > 1 && base != null) base else current()?.title ?: ""
         val n = Name.parse(raw)
-        val title = if (n.title.isBlank()) raw else n.title + (if (n.episode != null) tr(" · Сезон ${n.season ?: 1}, серия ${n.episode}", " · Season ${n.season ?: 1}, episode ${n.episode}") else "")
-        val engineName = if (engineIsVlc) tr("Движок VLC", "VLC engine") else tr("Движок Media3", "Media3 engine")
+        val title = if (n.title.isBlank()) raw else if (n.episode != null) Str.s(R.string.player_title_episode, n.title, n.season ?: 1, n.episode) else n.title
+        val engineName = if (engineIsVlc) Str.s(R.string.player_vlc_engine) else Str.s(R.string.player_media3_engine)
         sheet.set(title, eng.badges(), engineName, listOf(
-            com.xgimiru.player.ui.PlayerSheet.Column(tr("Субтитры", "Subtitles"), subs),
-            com.xgimiru.player.ui.PlayerSheet.Column(tr("Звук", "Sound"), audio),
-            com.xgimiru.player.ui.PlayerSheet.Column(tr("Задержка", "Delay"), delays),
-            com.xgimiru.player.ui.PlayerSheet.Column(tr("Картинка", "Picture"), pic),
+            com.xgimiru.player.ui.PlayerSheet.Column(Str.s(R.string.subtitles), subs),
+            com.xgimiru.player.ui.PlayerSheet.Column(Str.s(R.string.sound), audio),
+            com.xgimiru.player.ui.PlayerSheet.Column(Str.s(R.string.player_delay), delays),
+            com.xgimiru.player.ui.PlayerSheet.Column(Str.s(R.string.player_picture), pic),
         ))
     }
 
     private fun speedLabel(s: Float): String {
-        val t = s.toString().removeSuffix(".0")
-        return (if (tr("ru", "en") == "ru") t.replace('.', ',') else t) + "\u00D7"
+        return Str.s(R.string.player_speed_value, java.text.NumberFormat.getInstance().format(s.toDouble()))
     }
 
     /** Subtitle files of the video's folder (and its Subs folder): the picked one goes first and is shown. */
@@ -981,11 +978,11 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
         val item = current() ?: return
         val dir = java.io.File(item.uri.path ?: return).parentFile ?: return
         val exts = setOf("srt", "ass", "ssa", "vtt", "sub", "smi")
-        val files = (dir.listFiles().orEmpty().toList() + dir.listFiles().orEmpty().filter { it.isDirectory && it.name.lowercase() in setOf("subs", "sub", "subtitles", "субтитры") }
+        val files = (dir.listFiles().orEmpty().toList() + dir.listFiles().orEmpty().filter { it.isDirectory && it.name.lowercase() in SubPrep.SUB_DIRS }
             .flatMap { it.listFiles().orEmpty().toList() }).filter { it.isFile && it.extension.lowercase() in exts }
-        if (files.isEmpty()) { showToast(tr("Рядом с видео нет файлов субтитров", "No subtitle files next to the video"), "", 3000); return }
+        if (files.isEmpty()) { showToast(Str.s(R.string.player_no_subtitle_files_next_to), "", 3000); return }
         AlertDialog.Builder(this, R.style.Lumen_Dialog)
-            .setTitle(tr("Субтитры из файла", "Subtitles from a file"))
+            .setTitle(Str.s(R.string.player_subtitles_from_a_file))
             .setItems(files.map { it.relativeTo(dir).path }.toTypedArray()) { _, i ->
                 val uri = Uri.fromFile(files[i])
                 items = items.toMutableList().also { it[index] = item.copy(subs = listOf(uri) + item.subs.filter { s -> s != uri }) }

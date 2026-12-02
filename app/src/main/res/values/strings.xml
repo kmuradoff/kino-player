@@ -1,4 +1,423 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Lumen Play interface texts in English: the default for every language without its own folder.
+     Russian is in values-ru. app/src/test I18nTest keeps both complete and the code free of fixed texts. -->
 <resources>
-    <string name="app_name">Lumen Play</string>
+    <string name="app_name" translatable="false">Lumen Play</string>
+    <string name="audio">Audio</string>
+    <string name="built_in_torrserver">Built-in TorrServer</string>
+    <string name="cancel">Cancel</string>
+    <string name="dlna_casting_from_a_phone">Casting from a phone</string>
+    <string name="dlna_lumen_play_accepts_videos_from">Lumen Play accepts videos from a computer browser</string>
+    <string name="dlna_lumen_play_cannot_open_the">Lumen Play cannot open the video from the background. Open Lumen Play and try again, or allow it to open over other apps in its settings.</string>
+    <string name="dlna_lumen_play_is_visible_to">Lumen Play is visible to phones and computers as a TV</string>
+    <string name="dlna_lumen_play_on">Lumen Play on %1$s</string>
+    <string name="engine_drm">The stream is protected (DRM). Lumen Play cannot show it.</string>
+    <string name="engine_dv5_message">This is Dolby Vision \"profile 5\". The Dolby Vision decoder is off in the projector firmware, so no player can show the picture of this file.\n\nTake another file of this film: HDR10, HDR, SDR or \"HDR.DV\" play fine.</string>
+    <string name="engine_format_not_supported">This format is not supported.</string>
+    <string name="engine_format_not_supported_code">This format is not supported (%1$s).</string>
+    <string name="engine_load_failed">The video does not load: the source answers too slowly or dropped the connection.</string>
+    <string name="engine_manifest_unreadable">The stream list (HLS/DASH) cannot be read.</string>
+    <string name="engine_server_refused">The server refused access to the video.</string>
+    <string name="engine_source_not_answering">The source does not answer. Check the network and that the folder or server is reachable.</string>
+    <string name="engine_source_or_format">The source is unavailable or the format is not supported.</string>
+    <string name="engine_stream_does_not_open">This stream does not open (%1$s).</string>
+    <string name="engine_subtitles_on">on</string>
+    <string name="fmt_day_month">%2$s %1$d</string>
+    <string name="fmt_duration_hm">%1$d h %2$02d min</string>
+    <string name="fmt_duration_m">%1$d min</string>
+    <string name="fmt_free_gb">%1$d of %2$d GB free</string>
+    <string name="fmt_free_mb">%1$d of %2$d MB free</string>
+    <string name="fmt_size_gb">%1$.1f GB</string>
+    <string name="fmt_size_kb">%1$d KB</string>
+    <string name="fmt_size_mb">%1$d MB</string>
+    <string name="fmt_today">Today, %1$s</string>
+    <string name="fmt_yesterday">Yesterday, %1$s</string>
+    <string name="folder_folder">Folder</string>
+    <string name="folder_from_the_start_off_the">From the start, off the history</string>
+    <string name="folder_hold_ok">Hold OK</string>
+    <string name="folder_inside">Inside</string>
+    <string name="folder_items_by_name">%1$s, by name</string>
+    <string name="folder_left">Left</string>
+    <string name="folder_name">Name</string>
+    <string name="folder_no_picture">No picture</string>
+    <string name="folder_no_videos_here">No videos here.</string>
+    <string name="folder_open">Open</string>
+    <string name="folder_opening">Opening…</string>
+    <string name="folder_opens_in_the_built_in">Opens in the built-in TorrServer: the list of videos, then playback.</string>
+    <string name="folder_the_folder_did_not_open">The folder did not open. Check that the computer or NAS is on and in the same network.</string>
+    <string name="folder_time">Time</string>
+    <string name="folder_to_the_end">To the end</string>
+    <string name="folder_watched">Watched</string>
+    <string name="history">History</string>
+    <string name="main_add_a_folder">Add a folder</string>
+    <string name="main_continue">Continue</string>
+    <string name="main_downloading_version">Downloading version %1$s…</string>
+    <string name="main_downloading_version_pct">Downloading version %1$s: %2$s%%</string>
+    <string name="main_files">Files</string>
+    <string name="main_name_for_example_nas">Name, for example NAS</string>
+    <string name="main_network">Network</string>
+    <string name="main_password">Password</string>
+    <string name="main_remove_this_folder_from_the">Remove this folder from the list?</string>
+    <string name="main_save">Save</string>
+    <string name="main_settings">Settings</string>
+    <string name="main_share_address_hint">Address: 192.168.1.10/films or nfs://nas/video</string>
+    <string name="main_sign_in_button">Sign in</string>
+    <string name="main_sign_in_title">Sign in</string>
+    <string name="main_update_failed_ok_to_retry">Update failed: %1$s. OK to retry</string>
+    <string name="main_user_name">User name</string>
+    <string name="main_user_name_if_needed">User name (if needed)</string>
+    <string name="main_version_is_available_ok_to">Version %1$s is available. OK to update</string>
+    <string name="net_server_answered">server answered %1$s</string>
+    <string name="net_too_many_redirects">too many redirects</string>
+    <string name="network_folder">Network folder</string>
+    <string name="pair_browser_connection_codes">Browser connection codes</string>
+    <string name="pair_code_for">Code for \"%1$s\": %2$s</string>
+    <string name="pair_enter_the_code_in">Enter the code in \"%1$s\"</string>
+    <string name="pair_send_to_lumen_play">Send to Lumen Play</string>
+    <string name="photo_could_not_open_the_photo">Could not open the photo</string>
+    <string name="photo_loading_photo">Loading photo…</string>
+    <string name="places_device_storage">Device storage</string>
+    <string name="places_media_server">Media server</string>
+    <string name="places_shared_folder">Shared folder</string>
+    <string name="places_usb_named">USB %1$s</string>
+    <string name="places_usb_stick">USB stick</string>
+    <string name="player_aspect">Aspect</string>
+    <string name="player_auto">Auto</string>
+    <string name="player_cannot_play">Could not play this</string>
+    <string name="player_delay">Delay</string>
+    <string name="player_down_subtitles_sound_picture">Down: subtitles, sound, picture</string>
+    <string name="player_ends_at">Ends at %1$s</string>
+    <string name="player_error_keys">OK: try again.  Back: leave</string>
+    <string name="player_expect_pauses_pick_a_torrent">Expect pauses. Pick a torrent with more seeders or a lighter one</string>
+    <string name="player_from_the_start">From the start</string>
+    <string name="player_fully_loaded">fully loaded</string>
+    <string name="player_load_from_a_file">Load from a file</string>
+    <string name="player_loading">Loading</string>
+    <string name="player_loading_pct">Loading  %1$d%%</string>
+    <string name="player_media3_engine">Media3 engine</string>
+    <string name="player_n_of">%1$d of %2$d</string>
+    <string name="player_next_episode">NEXT EPISODE</string>
+    <string name="player_next_episode_keys">OK: watch now.  Back: hide</string>
+    <string name="player_no_subtitle_files_next_to">No subtitle files next to the video</string>
+    <string name="player_off">Off</string>
+    <string name="player_ok_continue">OK: continue</string>
+    <string name="player_one_track">One track</string>
+    <string name="player_paused_the_sound_left_bluetooth">Paused: the sound left Bluetooth</string>
+    <string name="player_picture">Picture</string>
+    <string name="player_playing_this_format_with_vlc">Playing this format with VLC</string>
+    <string name="player_reading_this_network_folder_with">Reading this network folder with VLC</string>
+    <string name="player_resume_from">Resume from %1$s</string>
+    <string name="player_resuming_from">Resuming from %1$s</string>
+    <string name="player_speed_value">%1$s×</string>
+    <string name="player_subtitles_chip">Subtitles: %1$s</string>
+    <string name="player_subtitles_from_a_file">Subtitles from a file</string>
+    <string name="player_the_torrent_does_not_load">The torrent does not load fast enough: few seeders or a slow network.</string>
+    <string name="player_title_episode">%1$s · Season %2$s, episode %3$s</string>
+    <string name="player_title_n_of">%1$s   ·   %2$d of %3$d</string>
+    <string name="player_torrent_slower">The torrent is slower than the film: %1$.0f of %2$.0f Mbit/s</string>
+    <string name="player_torrent_speed">↓ %1$.1f Mbit/s · peers: %2$d</string>
+    <string name="player_torrent_speed_need">↓ %1$.1f of %2$.0f Mbit/s · peers: %3$d</string>
+    <string name="player_torrserver_did_not_start">TorrServer did not start: %1$s</string>
+    <string name="player_torrserver_stopped">TorrServer stopped</string>
+    <string name="player_up_watch_from_the_start">Up: watch from the start</string>
+    <string name="player_video_details">Video details</string>
+    <string name="player_vlc_engine">VLC engine</string>
+    <string name="player_watching_from_the_start">Watching from the start</string>
+    <string name="player_zoom">Zoom</string>
+    <string name="quality">Quality</string>
+    <string name="remove">Remove</string>
+    <string name="season_episode">Season %1$s · Episode %2$s</string>
+    <string name="send_browser">Browser</string>
+    <string name="send_can_now_send_videos_to">\"%1$s\" can now send videos to Lumen Play</string>
+    <string name="send_connected_on">connected %1$s</string>
+    <string name="send_err_background">Open Lumen Play on the projector or allow it to open over other apps</string>
+    <string name="send_err_bad_code">Wrong code</string>
+    <string name="send_err_bad_request">Bad request</string>
+    <string name="send_err_locked">Five wrong codes in a row. Connecting is closed for 5 minutes</string>
+    <string name="send_err_method">This method is not accepted here</string>
+    <string name="send_err_no_code">There is no code or it expired. Ask for a new one</string>
+    <string name="send_err_not_found">Unknown path</string>
+    <string name="send_err_origin">Requests are only taken from the browser extension</string>
+    <string name="send_err_too_large">The request body is larger than 64 KB</string>
+    <string name="send_err_unauthorized">This browser is not connected or was removed in the Lumen Play settings</string>
+    <string name="send_from_a_browser">Send from a browser</string>
+    <string name="send_lumen_play_cannot_open_the">Lumen Play cannot open the video from the background. Open Lumen Play and try again, or allow it to open over other apps in its settings.</string>
+    <string name="send_nobody_yet_press_the_send">Nobody yet. Press the \"Send to Lumen Play\" extension button in the browser on your computer and enter the code shown on screen.</string>
+    <string name="send_ok">OK</string>
+    <string name="send_remove">Remove \"%1$s\"?</string>
+    <string name="send_this_browser_will_need_a">This browser will need a new code to send videos again.</string>
+    <string name="set_aspect">Aspect ratio</string>
+    <string name="set_aspect_1_85">1.85:1</string>
+    <string name="set_aspect_2_35">2.35:1</string>
+    <string name="set_aspect_auto">From the file</string>
+    <string name="set_audio_delay">Audio delay</string>
+    <string name="set_audio_lang">Audio language</string>
+    <string name="set_audio_lang_original">Original (from the file)</string>
+    <string name="set_audio_lang_system">System language</string>
+    <string name="set_auto_next">Play the next episode</string>
+    <string name="set_big_step">Big step</string>
+    <string name="set_big_step_300">5 min</string>
+    <string name="set_big_step_60">1 min</string>
+    <string name="set_big_step_600">10 min</string>
+    <string name="set_boost">Volume boost</string>
+    <string name="set_boost_0">Off</string>
+    <string name="set_boost_12">+12 dB</string>
+    <string name="set_boost_3">+3 dB</string>
+    <string name="set_boost_6">+6 dB</string>
+    <string name="set_boost_9">+9 dB</string>
+    <string name="set_decoder">Video decoder</string>
+    <string name="set_decoder_auto">Hardware, software on error</string>
+    <string name="set_decoder_hw">Hardware only</string>
+    <string name="set_decoder_sw">Software</string>
+    <string name="set_dovi_hdr">Dolby Vision profile 5</string>
+    <string name="set_dovi_hdr_false">SDR, own tone mapping</string>
+    <string name="set_dovi_hdr_true">HDR10 to the display</string>
+    <string name="set_downmix">Downmix to stereo</string>
+    <string name="set_info_chips">Video and audio details</string>
+    <string name="set_key_ok">OK button</string>
+    <string name="set_key_ok_menu">Open the menu</string>
+    <string name="set_key_ok_pause">Pause and play</string>
+    <string name="set_key_up_down">Up and Down buttons</string>
+    <string name="set_key_up_down_menu">Down: menu, Up: bar</string>
+    <string name="set_key_up_down_seek">Big seek step</string>
+    <string name="set_night">Night mode</string>
+    <string name="set_off">Off</string>
+    <string name="set_on">On</string>
+    <string name="set_osd_clock">Clock and end time</string>
+    <string name="set_osd_timeout">Hide the bar after</string>
+    <string name="set_osd_timeout_15000">15 s</string>
+    <string name="set_osd_timeout_2000">2 s</string>
+    <string name="set_osd_timeout_3500">3.5 s</string>
+    <string name="set_osd_timeout_5000">5 s</string>
+    <string name="set_osd_timeout_8000">8 s</string>
+    <string name="set_passthrough">Passthrough to the receiver</string>
+    <string name="set_pt_ac3">Dolby Digital (AC3)</string>
+    <string name="set_pt_atmos">Dolby Atmos in E-AC3</string>
+    <string name="set_pt_dts">DTS</string>
+    <string name="set_pt_dts_hd">DTS-HD</string>
+    <string name="set_pt_eac3">Dolby Digital Plus (E-AC3)</string>
+    <string name="set_pt_true_hd">Dolby TrueHD and Atmos</string>
+    <string name="set_resume">Resume where you stopped</string>
+    <string name="set_resume_ask">Ask</string>
+    <string name="set_resume_resume">Yes</string>
+    <string name="set_resume_start">No, from the start</string>
+    <string name="set_scale_mode">Zoom</string>
+    <string name="set_scale_mode_0">Fit</string>
+    <string name="set_scale_mode_1">Fill, crop edges</string>
+    <string name="set_scale_mode_2">Stretch</string>
+    <string name="set_seek_accel">Faster seeking while held</string>
+    <string name="set_seek_step">Seek step</string>
+    <string name="set_seek_step_10">10 s</string>
+    <string name="set_seek_step_15">15 s</string>
+    <string name="set_seek_step_20">20 s</string>
+    <string name="set_seek_step_30">30 s</string>
+    <string name="set_seek_step_5">5 s</string>
+    <string name="set_seek_step_60">1 min</string>
+    <string name="set_speed_start">Speed at start</string>
+    <string name="set_speed_start_last">As last time</string>
+    <string name="set_speed_start_normal">Normal</string>
+    <string name="set_step_ms">%1$d ms</string>
+    <string name="set_step_seconds">%1$.1f s</string>
+    <string name="set_sub_auto">External subtitles next to the file</string>
+    <string name="set_sub_back">Background</string>
+    <string name="set_sub_back_half">Translucent</string>
+    <string name="set_sub_back_none">None</string>
+    <string name="set_sub_back_solid">Black</string>
+    <string name="set_sub_bold">Bold text</string>
+    <string name="set_sub_color">Colour</string>
+    <string name="set_sub_color_cyan">Cyan</string>
+    <string name="set_sub_color_green">Green</string>
+    <string name="set_sub_color_grey">Light grey</string>
+    <string name="set_sub_color_white">White</string>
+    <string name="set_sub_color_yellow">Yellow</string>
+    <string name="set_sub_delay">Subtitle delay</string>
+    <string name="set_sub_edge">Edge</string>
+    <string name="set_sub_edge_none">None</string>
+    <string name="set_sub_edge_outline">Outline</string>
+    <string name="set_sub_edge_raised">Raised</string>
+    <string name="set_sub_edge_shadow">Drop shadow</string>
+    <string name="set_sub_encoding">Character set</string>
+    <string name="set_sub_encoding_auto">Detect</string>
+    <string name="set_sub_encoding_big5">Chinese traditional (Big5)</string>
+    <string name="set_sub_encoding_euc_kr">Korean (EUC-KR)</string>
+    <string name="set_sub_encoding_gb18030">Chinese simplified (GB18030)</string>
+    <string name="set_sub_encoding_ibm866">Cyrillic (DOS 866)</string>
+    <string name="set_sub_encoding_koi8_r">Cyrillic (KOI8-R)</string>
+    <string name="set_sub_encoding_shift_jis">Japanese (Shift_JIS)</string>
+    <string name="set_sub_encoding_windows_1250">Central European (Windows-1250)</string>
+    <string name="set_sub_encoding_windows_1251">Cyrillic (Windows-1251)</string>
+    <string name="set_sub_encoding_windows_1252">Western (Windows-1252)</string>
+    <string name="set_sub_encoding_windows_1253">Greek (Windows-1253)</string>
+    <string name="set_sub_encoding_windows_1254">Turkish (Windows-1254)</string>
+    <string name="set_sub_encoding_windows_1255">Hebrew (Windows-1255)</string>
+    <string name="set_sub_encoding_windows_1256">Arabic (Windows-1256)</string>
+    <string name="set_sub_lang">Show subtitles</string>
+    <string name="set_sub_lang2">Second language</string>
+    <string name="set_sub_lang2_none">None</string>
+    <string name="set_sub_lang_file">As marked in the file</string>
+    <string name="set_sub_lang_forced">Forced only</string>
+    <string name="set_sub_lang_off">Off</string>
+    <string name="set_sub_lang_system">In the system language</string>
+    <string name="set_sub_position">Bottom margin</string>
+    <string name="set_sub_size">Size</string>
+    <string name="set_sub_size_100">Normal</string>
+    <string name="set_sub_size_115">Large</string>
+    <string name="set_sub_size_135">Larger</string>
+    <string name="set_sub_size_160">Largest</string>
+    <string name="set_sub_size_70">Smallest</string>
+    <string name="set_sub_size_85">Small</string>
+    <string name="set_sub_styles">Styles from the file (ASS)</string>
+    <string name="set_theme">Theme</string>
+    <string name="set_theme_dark">Dark</string>
+    <string name="set_theme_light">Light</string>
+    <string name="set_tunneling">Tunnelled playback</string>
+    <string name="settings_about">About</string>
+    <string name="settings_address_for_lampa">Address for Lampa</string>
+    <string name="settings_cache">Cache</string>
+    <string name="settings_cache_auto_mb">auto, %1$d MB</string>
+    <string name="settings_cache_mb">%1$d MB</string>
+    <string name="settings_casting">Casting</string>
+    <string name="settings_casting_from_phones_dlna">Casting from phones (DLNA)</string>
+    <string name="settings_dolby_vision_on_the_display">Dolby Vision on the display</string>
+    <string name="settings_dv_p7_as_81">Profile 7 as 8.1</string>
+    <string name="settings_engine">Engine</string>
+    <string name="settings_every_option_goes_back_to">Every option goes back to its default.</string>
+    <string name="settings_how_it_will_look">How it will look</string>
+    <string name="settings_i_told_you_he_would">I told you he would come back.</string>
+    <string name="settings_interface">Interface</string>
+    <string name="settings_licences">Licences</string>
+    <string name="settings_nobody_yet">nobody yet</string>
+    <string name="settings_not_allowed">not allowed</string>
+    <string name="settings_not_in_this_build">not in this build</string>
+    <string name="settings_off">off</string>
+    <string name="settings_open_over_other_apps">Open over other apps</string>
+    <string name="settings_player_settings">Player settings</string>
+    <string name="settings_remove_frame_borders_l5">Remove frame borders (L5)</string>
+    <string name="settings_reset">Reset</string>
+    <string name="settings_reset_question">Reset player settings?</string>
+    <string name="settings_reset_row">Reset player settings</string>
+    <string name="settings_shown_at_its_real_size">Shown at its real size. External .srt subtitles next to a video are picked up by themselves.</string>
+    <string name="settings_status">Status</string>
+    <string name="settings_torr_did_not_start">did not start: %1$s</string>
+    <string name="settings_torr_running">running: 127.0.0.1:%1$s</string>
+    <string name="settings_torrserver_for_lampa_and_other">TorrServer for Lampa and other apps</string>
+    <string name="settings_version">Version</string>
+    <string name="size">Size</string>
+    <string name="sound">Sound</string>
+    <string name="speed">Speed</string>
+    <string name="start_continue_watching">Continue watching</string>
+    <string name="start_recently_watched">Recently watched</string>
+    <string name="start_time_left">%1$s left</string>
+    <string name="start_watched">Watched</string>
+    <string name="start_what_you_watch_shows_up">What you watch shows up here. Pick a USB stick, the device storage or a network folder on the left.</string>
+    <string name="subtitles">Subtitles</string>
+    <string name="time_hours_min">%1$d h %2$d min</string>
+    <string name="time_min">%1$s min</string>
+    <string name="time_under_a_minute">under a minute</string>
+    <string name="torr_port_is_busy">port %1$s is busy</string>
+    <string name="torr_port_is_busy_shared">port %1$s is busy: another TorrServe probably runs</string>
+    <string name="torr_runs_for_lampa_and_other">Runs for Lampa and other apps</string>
+    <string name="torr_runs_while_you_watch_a">Runs while you watch a torrent</string>
+    <string name="torr_the_engine_did_not_answer">the engine did not answer in %1$s s</string>
+    <string name="torr_the_engine_stopped_right_after">the engine stopped right after the start</string>
+    <string name="torr_the_server_answered">the server answered %1$s</string>
+    <string name="torr_this_build_has_no_built">this build has no built-in engine</string>
+    <string name="torrent">Torrent</string>
+    <string name="torrent_adding_the_torrent">Adding the torrent…</string>
+    <string name="torrent_back">Back</string>
+    <string name="torrent_could_not_get_the_file">Could not get the file list: nobody is seeding or there is no network.</string>
+    <string name="torrent_could_not_open">Could not open the torrent: %1$s</string>
+    <string name="torrent_getting_the_file_list">Getting the file list…</string>
+    <string name="torrent_opening_the_torrent">Opening the torrent</string>
+    <string name="torrent_peers">Peers</string>
+    <string name="torrent_peers_line">\nPeers: %1$s</string>
+    <string name="torrent_seeding">%1$s, %2$s seeding</string>
+    <string name="torrent_speed_mbs">%1$.1f MB/s</string>
+    <string name="torrent_starting_torrserver">Starting TorrServer…</string>
+    <string name="torrent_the_file_cannot_be_read">the file cannot be read</string>
+    <string name="torrent_the_file_list_did_not">The file list did not arrive in 3 minutes. Try again later.</string>
+    <string name="torrent_the_torrent_did_not_open">The torrent did not open</string>
+    <string name="torrent_there_is_no_video_in">There is no video in this torrent.</string>
+    <string name="torrent_this_is_not_a_torrent">this is not a .torrent file</string>
+    <string name="torrent_this_lumen_play_build_has">This Lumen Play build has no built-in TorrServer.</string>
+    <string name="torrent_torrent">TORRENT</string>
+    <string name="torrent_torrserver_did_not_take_this">TorrServer did not take this torrent.</string>
+    <string name="torrent_videos">Videos</string>
+    <string name="track_audio">Track</string>
+    <string name="track_channels">%1$d ch.</string>
+    <string name="track_forced">forced</string>
+    <string name="track_mbit">%1$.1f Mbit/s</string>
+    <string name="track_mono">mono</string>
+    <string name="track_variant">Variant</string>
+    <string name="update_checksum">the checksum does not match</string>
+    <string name="update_error">error</string>
+    <string name="update_incomplete">the file is incomplete (%1$d of %2$d bytes)</string>
+    <string name="update_not_installed">The update was not installed: %1$s</string>
+    <string name="video">Video</string>
+    <string name="watch">Watch</string>
+    <plurals name="fmt_files">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+    <plurals name="fmt_objects">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <string-array name="fmt_months">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+    <string-array name="fmt_weekdays">
+        <item>Sunday</item>
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+    </string-array>
+    <string-array name="media_lang_names">
+        <item>Russian</item>
+        <item>English</item>
+        <item>Ukrainian</item>
+        <item>Kazakh</item>
+        <item>German</item>
+        <item>French</item>
+        <item>Spanish</item>
+        <item>Italian</item>
+        <item>Portuguese</item>
+        <item>Polish</item>
+        <item>Turkish</item>
+        <item>Japanese</item>
+        <item>Korean</item>
+        <item>Chinese</item>
+        <item>Belarusian</item>
+    </string-array>
+    <string-array name="media_lang_names_plural">
+        <item>Russian</item>
+        <item>English</item>
+        <item>Ukrainian</item>
+        <item>Kazakh</item>
+        <item>German</item>
+        <item>French</item>
+        <item>Spanish</item>
+        <item>Italian</item>
+        <item>Portuguese</item>
+        <item>Polish</item>
+        <item>Turkish</item>
+        <item>Japanese</item>
+        <item>Korean</item>
+        <item>Chinese</item>
+        <item>Belarusian</item>
+    </string-array>
 </resources>

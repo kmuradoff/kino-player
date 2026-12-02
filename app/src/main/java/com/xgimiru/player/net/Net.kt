@@ -1,6 +1,5 @@
 package com.xgimiru.player.net
 
-import com.xgimiru.player.ui.tr
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.IOException
@@ -8,6 +7,8 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.zip.GZIPInputStream
+import com.xgimiru.player.R
+import com.xgimiru.player.ui.Str
 
 /** Скачать текст или поток по http(s), с распаковкой gzip, или прочитать файл. Блокирующее. */
 object Net {
@@ -26,10 +27,10 @@ object Net {
             c.setRequestProperty("Accept-Encoding", "gzip")
             val code = c.responseCode
             if (code in 300..399) { u = URL(u, c.getHeaderField("Location")); c.disconnect(); return@repeat }
-            if (code !in 200..299) { c.disconnect(); throw IOException(tr("сервер ответил $code", "server answered $code")) }
+            if (code !in 200..299) { c.disconnect(); throw IOException(Str.s(R.string.net_server_answered, code)) }
             return gunzip(c.inputStream)
         }
-        throw IOException(tr("слишком много перенаправлений", "too many redirects"))
+        throw IOException(Str.s(R.string.net_too_many_redirects))
     }
 
     private fun gunzip(raw: InputStream): InputStream {

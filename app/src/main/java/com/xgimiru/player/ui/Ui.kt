@@ -151,6 +151,3 @@ object Ui {
     fun dialogTheme() = if (dark) com.xgimiru.player.R.style.Lumen_Dialog else com.xgimiru.player.R.style.Lumen_Dialog_Light
 }
 
-/** Interface text in the system language: Russian for ru/be/uk/kk, English otherwise. */
-fun tr(ru: String, en: String): String =
-    if (java.util.Locale.getDefault().language in setOf("ru", "be", "uk", "kk")) ru else en

@@ -15,7 +15,6 @@ import com.xgimiru.player.PlayerActivity
 import com.xgimiru.player.R
 import com.xgimiru.player.dlna.HttpServer.Request
 import com.xgimiru.player.dlna.HttpServer.Response
-import com.xgimiru.player.ui.tr
 import java.net.Inet4Address
 import java.net.InetAddress
 import java.net.URL
@@ -26,6 +25,7 @@ import java.util.concurrent.ScheduledThreadPoolExecutor
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
+import com.xgimiru.player.ui.Str
 
 /**
  * DLNA Media Renderer: AVTransport, RenderingControl и ConnectionManager поверх [HttpServer],
@@ -330,11 +330,7 @@ class Renderer(private val ctx: Context, private val uuid: String, val name: Str
         if (blocked()) {
             launchedAt = 0
             main.post {
-                Toast.makeText(ctx, tr(
-                    "Lumen Play не может открыть видео с телефона из фона. Откройте Lumen Play и повторите или " +
-                        "разрешите в его настройках открываться поверх других приложений.",
-                    "Lumen Play cannot open the video from the background. Open Lumen Play and try again, or " +
-                        "allow it to open over other apps in its settings."), Toast.LENGTH_LONG).show()
+                Toast.makeText(ctx, Str.s(R.string.dlna_lumen_play_cannot_open_the), Toast.LENGTH_LONG).show()
             }
             return false
         }

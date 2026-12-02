@@ -16,8 +16,9 @@ import com.xgimiru.player.StreamRequest
 import com.xgimiru.player.dlna.DlnaSettings
 import com.xgimiru.player.dlna.HttpServer
 import com.xgimiru.player.dlna.PlayerBridge
-import com.xgimiru.player.ui.tr
 import org.json.JSONObject
+import com.xgimiru.player.R
+import com.xgimiru.player.ui.Str
 
 /**
  * Приёмник «Отправить на Lumen Play»: HTTP на порту [SendProtocol.PORT] и объявление в сети
@@ -74,9 +75,9 @@ class SendServer(ctx: Context) {
 
     private fun handle(req: HttpServer.Request): HttpServer.Response {
         val origin = req.header("origin")
-        if (!SendProtocol.originAllowed(origin)) return json(403, error("forbidden_origin", "Запросы принимаются только от расширения браузера"), null)
+        if (!SendProtocol.originAllowed(origin)) return json(403, error("forbidden_origin", Str.s(R.string.send_err_origin)), null)
         if (req.method == "OPTIONS") return preflight(origin)
-        if (req.body.size > SendProtocol.MAX_BODY) return json(413, error("too_large", "Тело запроса больше 64 КБ"), origin)
+        if (req.body.size > SendProtocol.MAX_BODY) return json(413, error("too_large", Str.s(R.string.send_err_too_large)), origin)
         val body = req.text()
         return try {
             when (req.path) {
@@ -86,10 +87,10 @@ class SendServer(ctx: Context) {
                 "/lumen/play" -> if (req.method != "POST") notAllowed(origin) else authed(req, origin) { play(body, origin) }
                 "/lumen/control" -> if (req.method != "POST") notAllowed(origin) else authed(req, origin) { control(body, origin) }
                 "/lumen/state" -> if (req.method != "GET") notAllowed(origin) else authed(req, origin) { state(origin) }
-                else -> json(404, error("not_found", "Неизвестный путь"), origin)
+                else -> json(404, error("not_found", Str.s(R.string.send_err_not_found)), origin)
             }
         } catch (e: SendProtocol.BadRequest) {
-            json(400, error("bad_request", e.message ?: "Неверный запрос"), origin)
+            json(400, error("bad_request", e.message ?: Str.s(R.string.send_err_bad_request)), origin)
         }
     }
 
@@ -115,28 +116,23 @@ class SendServer(ctx: Context) {
         return when (val r = pairing.confirm(code)) {
             is Pairing.Confirm.Ok -> {
                 display.hide()
-                display.message(tr("«${r.client}» может отправлять видео на Lumen Play",
-                    "\"${r.client}\" can now send videos to Lumen Play"))
+                display.message(Str.s(R.string.send_can_now_send_videos_to, r.client))
                 json(200, JSONObject().put("token", r.token), origin)
             }
-            is Pairing.Confirm.Wrong -> json(403, error("bad_code", "Неверный код").put("attemptsLeft", r.attemptsLeft), origin)
+            is Pairing.Confirm.Wrong -> json(403, error("bad_code", Str.s(R.string.send_err_bad_code)).put("attemptsLeft", r.attemptsLeft), origin)
             is Pairing.Confirm.Locked -> {
                 display.hide()
                 locked(r.retryAfterSec, origin)
             }
-            Pairing.Confirm.NoCode -> json(409, error("no_pairing", "Кода нет или он истёк, запросите новый"), origin)
+            Pairing.Confirm.NoCode -> json(409, error("no_pairing", Str.s(R.string.send_err_no_code)), origin)
         }
     }
 
     private fun play(body: String, origin: String?): HttpServer.Response {
         val p = SendProtocol.parsePlay(body)
         if (blocked()) {
-            display.message(tr(
-                "Lumen Play не может открыть видео из фона. Откройте Lumen Play и повторите или " +
-                    "разрешите в его настройках открываться поверх других приложений.",
-                "Lumen Play cannot open the video from the background. Open Lumen Play and try again, or " +
-                    "allow it to open over other apps in its settings."))
-            return json(409, error("background_blocked", "Откройте Lumen Play на проекторе или разрешите ему открываться поверх других приложений"), origin)
+            display.message(Str.s(R.string.send_lumen_play_cannot_open_the))
+            return json(409, error("background_blocked", Str.s(R.string.send_err_background)), origin)
         }
         sentUrl = Uri.parse(p.url).toString()
         sentTitle = p.title
@@ -185,7 +181,7 @@ class SendServer(ctx: Context) {
 
     private inline fun authed(req: HttpServer.Request, origin: String?, block: () -> HttpServer.Response) =
         if (pairing.authorized(req.header("authorization"))) block()
-        else json(401, error("unauthorized", "Браузер не подключён или удалён в настройках Lumen Play"), origin, listOf("WWW-Authenticate" to "Bearer"))
+        else json(401, error("unauthorized", Str.s(R.string.send_err_unauthorized)), origin, listOf("WWW-Authenticate" to "Bearer"))
 
     /** Android 10+ не даёт открыть экран из фона без разрешения «поверх других окон». */
     private fun blocked(): Boolean {
@@ -202,10 +198,10 @@ class SendServer(ctx: Context) {
     private fun error(code: String, message: String) = JSONObject().put("error", code).put("message", message)
 
     private fun locked(sec: Long, origin: String?) = json(429,
-        error("locked", "Пять неверных кодов подряд, подключение закрыто на 5 минут").put("retryAfter", sec),
+        error("locked", Str.s(R.string.send_err_locked)).put("retryAfter", sec),
         origin, listOf("Retry-After" to sec.toString()))
 
-    private fun notAllowed(origin: String?) = json(405, error("method_not_allowed", "Этот метод здесь не принимается"), origin)
+    private fun notAllowed(origin: String?) = json(405, error("method_not_allowed", Str.s(R.string.send_err_method)), origin)
 
     private fun cors(origin: String?): List<Pair<String, String>> =
         if (origin == null) emptyList() else listOf("Access-Control-Allow-Origin" to origin, "Vary" to "Origin")

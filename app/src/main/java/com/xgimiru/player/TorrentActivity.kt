@@ -22,9 +22,9 @@ import com.xgimiru.player.ui.Nav
 import com.xgimiru.player.ui.Rail
 import com.xgimiru.player.ui.Ui
 import com.xgimiru.player.ui.emptyState
-import com.xgimiru.player.ui.tr
 import org.json.JSONObject
 import java.util.concurrent.Executors
+import com.xgimiru.player.ui.Str
 
 /**
  * Opens a magnet link or a .torrent file in the built-in TorrServer. The left column tells what the torrent is
@@ -38,7 +38,6 @@ class TorrentActivity : Activity(), Nav {
     @Volatile private var alive = true
     private val who get() = "torrent@" + System.identityHashCode(this)
     private val p = { v: Number -> Ui.px(this, v) }
-    private val ru get() = tr("ru", "en") == "ru"
 
     private lateinit var content: FrameLayout
     private lateinit var heading: android.widget.TextView
@@ -59,10 +58,10 @@ class TorrentActivity : Activity(), Nav {
         setContentView(root)
 
         val uri = intent.data ?: run { finish(); return }
-        heading.text = TorrentFiles.magnetName(uri.toString()) ?: displayName(uri)?.removeSuffix(".torrent") ?: tr("Торрент", "Torrent")
-        loading(tr("Запускаю TorrServer…", "Starting TorrServer…"))
+        heading.text = TorrentFiles.magnetName(uri.toString()) ?: displayName(uri)?.removeSuffix(".torrent") ?: Str.s(R.string.torrent)
+        loading(Str.s(R.string.torrent_starting_torrserver))
         if (!TorrEngine.isAvailable(this)) {
-            fail(tr("В этой сборке Lumen Play нет встроенного TorrServer.", "This Lumen Play build has no built-in TorrServer."))
+            fail(Str.s(R.string.torrent_this_lumen_play_build_has))
             return
         }
         io.execute { load(uri) }
@@ -73,7 +72,7 @@ class TorrentActivity : Activity(), Nav {
         setBackgroundColor(Ui.RAIL)
         addView(Rail.brand(this@TorrentActivity), Ui.frame(-1, p(52)).apply { leftMargin = p(36); rightMargin = p(28); topMargin = p(52) })
         val col = LinearLayout(this@TorrentActivity).apply { orientation = LinearLayout.VERTICAL; setPadding(p(16), 0, 0, 0) }
-        col.addView(Ui.t(this@TorrentActivity, 17, 650, Ui.T3, spacing = 2.4f).apply { text = tr("ТОРРЕНТ", "TORRENT") })
+        col.addView(Ui.t(this@TorrentActivity, 17, 650, Ui.T3, spacing = 2.4f).apply { text = Str.s(R.string.torrent_torrent) })
         heading = Ui.t(this@TorrentActivity, 34, 680, Ui.T1, 4, spacing = -.5f).apply { setLineSpacing(0f, 1.12f) }
         col.addView(heading, Ui.linear(-1, -2).apply { topMargin = p(16) })
         facts = LinearLayout(this@TorrentActivity).apply { orientation = LinearLayout.VERTICAL }
@@ -93,27 +92,27 @@ class TorrentActivity : Activity(), Nav {
     private fun showFacts(st: JSONObject?) {
         facts.removeAllViews()
         files?.let { f ->
-            fact(tr("Видео", "Videos"), f.videos.size.toString())
-            f.videos.sumOf { it.length }.takeIf { it > 0 }?.let { fact(tr("Размер", "Size"), Fmt.size(it, ru)) }
+            fact(Str.s(R.string.torrent_videos), f.videos.size.toString())
+            f.videos.sumOf { it.length }.takeIf { it > 0 }?.let { fact(Str.s(R.string.size), Fmt.size(it)) }
         }
         if (st != null) {
             val peers = st.optInt("active_peers"); val seeds = st.optInt("connected_seeders")
-            fact(tr("Пиры", "Peers"), if (seeds > 0) tr("$peers, раздают $seeds", "$peers, $seeds seeding") else "$peers")
+            fact(Str.s(R.string.torrent_peers), if (seeds > 0) Str.s(R.string.torrent_seeding, peers, seeds) else "$peers")
             val speed = st.optDouble("download_speed", 0.0)
-            if (speed > 0) fact(tr("Скорость", "Speed"), tr("%.1f МБ/с", "%.1f MB/s").format(speed / 1e6))
+            if (speed > 0) fact(Str.s(R.string.speed), Str.s(R.string.torrent_speed_mbs, speed / 1e6))
         }
     }
 
     private fun loading(text: String) {
         if (pane != null) return
         content.removeAllViews()
-        content.addView(emptyState(this, tr("Открываю торрент", "Opening the torrent"), text, null, null), Ui.at(this, 56, 150))
+        content.addView(emptyState(this, Str.s(R.string.torrent_opening_the_torrent), text, null, null), Ui.at(this, 56, 150))
     }
 
     private fun fail(text: String) {
         pane = null
         content.removeAllViews()
-        val v = emptyState(this, tr("Торрент не открылся", "The torrent did not open"), text, tr("Назад", "Back")) { finish() }
+        val v = emptyState(this, Str.s(R.string.torrent_the_torrent_did_not_open), text, Str.s(R.string.torrent_back)) { finish() }
         content.addView(v, Ui.at(this, 56, 150))
         v.post { v.getChildAt(v.childCount - 1)?.requestFocus() }
     }
@@ -171,21 +170,19 @@ class TorrentActivity : Activity(), Nav {
     private fun load(uri: Uri) {
         try {
             val b = TorrEngine.start(this)
-            say(tr("Добавляю торрент…", "Adding the torrent…"))
+            say(Str.s(R.string.torrent_adding_the_torrent))
             val added = when (uri.scheme?.lowercase()) {
                 "magnet", "http", "https" -> TorrApi.add(b, uri.toString(), TorrentFiles.magnetName(uri.toString()))
                 else -> TorrApi.upload(b, readTorrent(uri), displayName(uri) ?: "file.torrent")
             }
-            val h = added.optString("hash").ifEmpty { return failLater(tr("TorrServer не принял этот торрент.", "TorrServer did not take this torrent.")) }
+            val h = added.optString("hash").ifEmpty { return failLater(Str.s(R.string.torrent_torrserver_did_not_take_this)) }
             var st = added
             val started = System.currentTimeMillis()
             while (alive && TorrApi.files(st).isEmpty()) {
-                if (st.optInt("stat") == 4) return failLater(tr("Не удалось получить список файлов: никто не раздаёт или нет сети.",
-                    "Could not get the file list: nobody is seeding or there is no network."))
-                if (System.currentTimeMillis() - started > 180_000) return failLater(tr("Список файлов не пришёл за 3 минуты. Попробуйте позже.",
-                    "The file list did not arrive in 3 minutes. Try again later."))
+                if (st.optInt("stat") == 4) return failLater(Str.s(R.string.torrent_could_not_get_the_file))
+                if (System.currentTimeMillis() - started > 180_000) return failLater(Str.s(R.string.torrent_the_file_list_did_not))
                 val peers = st.optInt("active_peers").takeIf { it > 0 } ?: st.optInt("total_peers")
-                say(tr("Получаю список файлов…", "Getting the file list…") + if (peers > 0) tr("\nПиров: $peers", "\nPeers: $peers") else "")
+                say(Str.s(R.string.torrent_getting_the_file_list) + if (peers > 0) Str.s(R.string.torrent_peers_line, peers) else "")
                 Thread.sleep(1000)
                 st = TorrApi.status(b, h)
             }
@@ -196,14 +193,14 @@ class TorrentActivity : Activity(), Nav {
         } catch (e: InterruptedException) {
             // the screen was closed
         } catch (t: Throwable) {
-            failLater(tr("Не получилось открыть торрент: ", "Could not open the torrent: ") + (t.message ?: t.toString()))
+            failLater(Str.s(R.string.torrent_could_not_open, t.message ?: t.toString()))
         }
     }
 
     private fun readTorrent(uri: Uri): ByteArray {
         val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
-            ?: throw IllegalStateException(tr("файл не читается", "the file cannot be read"))
-        if (!TorrentFiles.looksLikeTorrent(bytes)) throw IllegalStateException(tr("это не файл .torrent", "this is not a .torrent file"))
+            ?: throw IllegalStateException(Str.s(R.string.torrent_the_file_cannot_be_read))
+        if (!TorrentFiles.looksLikeTorrent(bytes)) throw IllegalStateException(Str.s(R.string.torrent_this_is_not_a_torrent))
         return bytes
     }
 
@@ -218,8 +215,8 @@ class TorrentActivity : Activity(), Nav {
         base = b; hash = h; files = tree
         title?.let { heading.text = it }
         showFacts(st)
-        if (tree.videos.isEmpty()) { fail(tr("В этом торренте нет видео.", "There is no video in this torrent.")); return }
-        val source = TorrentSource(this, heading.text.toString(), b, h, tree) { tr("Встроенный TorrServer", "Built-in TorrServer") }
+        if (tree.videos.isEmpty()) { fail(Str.s(R.string.torrent_there_is_no_video_in)); return }
+        val source = TorrentSource(this, heading.text.toString(), b, h, tree) { Str.s(R.string.built_in_torrserver) }
         if (tree.videos.size == 1) {
             val v = tree.videos[0]
             val subs = tree.subsFor(v, SubPrep.langs(playerSettings())).map { Uri.parse(source.stream(it)) }

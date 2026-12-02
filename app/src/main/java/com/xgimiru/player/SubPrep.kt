@@ -16,7 +16,8 @@ import java.util.Locale
 object SubPrep {
     class Result(val subs: List<Uri>, val charset: String?)
 
-    private val SUB_DIRS = setOf("subs", "sub", "subtitles", "subtitle", "субтитры")
+    /** Folder names that hold a video's subtitles. */
+    val SUB_DIRS = setOf("subs", "sub", "subtitles", "subtitle", "субтитры") // i18n-data: folder names on drives, never shown
 
     fun prepare(ctx: Context, video: Uri, explicit: List<Uri>, cfg: Settings, vlc: Boolean, delayMs: Int): Result {
         val found = if (cfg.bool(K.SUB_AUTO) && video.scheme == "file") siblings(video, langs(cfg)) else emptyList()

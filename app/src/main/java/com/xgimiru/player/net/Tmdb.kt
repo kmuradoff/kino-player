@@ -187,7 +187,7 @@ object Tmdb {
     private fun cacheFile(ctx: Context, key: String) =
         File(File(ctx.cacheDir, "tmdb").apply { mkdirs() }, Integer.toHexString(key.hashCode()) + "_" + key.length)
 
-    private fun norm(s: String) = s.lowercase(Locale.ROOT).replace('ё', 'е').replace(Regex("[^\\p{L}\\p{N}]"), "")
+    private fun norm(s: String) = s.lowercase(Locale.ROOT).replace('ё', 'е').replace(Regex("[^\\p{L}\\p{N}]"), "") // i18n-data: compares film titles
 
     /**
      * Лучшее совпадение для названия: точное совпадение названия (или оригинального), год, если известен,
@@ -205,7 +205,7 @@ object Tmdb {
         }
         val m = runCatching {
             // кириллическое название ищем по-русски: так оно совпадёт с русским названием в TMDB
-            val language = if (title.any { it in 'а'..'я' || it in 'А'..'Я' || it == 'ё' || it == 'Ё' }) "ru-RU" else lang
+            val language = if (title.any { it in 'а'..'я' || it in 'А'..'Я' || it == 'ё' || it == 'Ё' }) "ru-RU" else lang // i18n-data: a Cyrillic title is searched in Russian
             val res = get(ctx, "/search/multi", mapOf("query" to title), language).optJSONArray("results") ?: return@runCatching null
             val want = norm(title)
             (0 until res.length()).mapNotNull { Meta.from(res.getJSONObject(it)) }

@@ -14,6 +14,7 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import com.xgimiru.player.ui.Str
 
 /**
  * Обновление «Кино» по воздуху: раз в 12 часов (или по кнопке) читаем kino-update.json из последнего
@@ -111,8 +112,8 @@ object Updater {
             val f = File(app.cacheDir, "update.apk")
             try {
                 download(info, f) { pct -> main.post { progress(pct) } }
-                if (f.length() != info.size) throw IllegalStateException("файл неполный (${f.length()} из ${info.size} байт)")
-                if (sha256(f) != info.sha256) throw IllegalStateException("контрольная сумма не совпала")
+                if (f.length() != info.size) throw IllegalStateException(Str.s(R.string.update_incomplete, f.length(), info.size))
+                if (sha256(f) != info.sha256) throw IllegalStateException(Str.s(R.string.update_checksum))
                 commit(app, f)
             } catch (t: Throwable) {
                 f.delete()
@@ -132,7 +133,7 @@ object Updater {
             c = open(url)
         }
         try {
-            if (c.responseCode != 200) throw IllegalStateException("сервер ответил ${c.responseCode}")
+            if (c.responseCode != 200) throw IllegalStateException(Str.s(R.string.net_server_answered, c.responseCode))
             c.inputStream.use { inp ->
                 to.outputStream().use { out ->
                     val buf = ByteArray(64 * 1024)
@@ -188,8 +189,8 @@ object Updater {
                     confirm?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)?.let { runCatching { ctx.startActivity(it) } }
                 }
                 PackageInstaller.STATUS_SUCCESS -> Unit   // процесс перезапустится уже новой версией
-                else -> Toast.makeText(ctx, "Обновление не установилось: " +
-                    (intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "ошибка"), Toast.LENGTH_LONG).show()
+                else -> Toast.makeText(ctx, Str.s(R.string.update_not_installed,
+                    intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: Str.s(R.string.update_error)), Toast.LENGTH_LONG).show()
             }
         }
     }

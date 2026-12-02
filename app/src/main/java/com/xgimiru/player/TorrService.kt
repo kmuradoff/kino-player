@@ -13,7 +13,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import com.xgimiru.player.ui.tr
+import com.xgimiru.player.ui.Str
 
 /**
  * Keeps the built-in engine ([TorrEngine]) alive while it is needed: a foreground service (mediaPlayback), else
@@ -99,9 +99,9 @@ class TorrService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle(tr("Lumen Play: TorrServer", "Lumen Play: TorrServer"))
-            .setContentText(if (TorrSettings.shared(this)) tr("Работает для Лампы и других приложений", "Runs for Lampa and other apps")
-                else tr("Работает, пока смотрите торрент", "Runs while you watch a torrent"))
+            .setContentTitle("Lumen Play: TorrServer")
+            .setContentText(if (TorrSettings.shared(this)) Str.s(R.string.torr_runs_for_lampa_and_other)
+                else Str.s(R.string.torr_runs_while_you_watch_a))
             .setContentIntent(open)
             .setOngoing(true)
             .build()
