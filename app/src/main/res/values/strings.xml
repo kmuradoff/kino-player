@@ -86,6 +86,7 @@
     <string name="player_cannot_play">Could not play this</string>
     <string name="player_delay">Delay</string>
     <string name="player_down_subtitles_sound_picture">Down: subtitles, sound, picture</string>
+    <string name="player_dv_decoder_failed">The Dolby Vision decoder failed, playing without it</string>
     <string name="player_ends_at">Ends at %1$s</string>
     <string name="player_error_keys">OK: try again.  Back: leave</string>
     <string name="player_expect_pauses_pick_a_torrent">Expect pauses. Pick a torrent with more seeders or a lighter one</string>

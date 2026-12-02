@@ -25,6 +25,7 @@ import com.xgimiru.player.media.Badges
 import com.xgimiru.player.media.MediaFacts
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
@@ -97,6 +98,12 @@ class ExoEngine(private val ctx: Context, private val host: FrameLayout, private
         get() = cfg.string(K.DV5) == "true"
         set(v) = cfg.set(K.DV5, v.toString())
 
+    /**
+     * The next [open] plays Dolby Vision without the DV decoder ([EngineRules.Why.DV_BASE]): profiles 7 and 8 as
+     * their HDR10 base layer, profile 5 through our own render. Set by the player after the DV decoder failed.
+     */
+    @Volatile var dvBase = false
+
     /** Задержка звука: сдвиг часов звука, по которым Media3 выводит кадры (в туннеле не действует). */
     @Volatile private var audioDelayUs = cfg.int(K.AUDIO_DELAY) * 1000L
     /** Задержка субтитров вперёд (позже). Раньше умеют только внешние файлы: их сдвигает сам экран плеера. */
@@ -150,7 +157,7 @@ class ExoEngine(private val ctx: Context, private val host: FrameLayout, private
         trackSelector = selector
         player = ExoPlayer.Builder(ctx, renderers)
             .setMediaSourceFactory(DefaultMediaSourceFactory(RoutingDataSource.Factory(DefaultDataSource.Factory(ctx, http)), RpuTapExtractorsFactory(dovi) {
-                HdrPolicy.caps(ctx) to HdrPolicy.prefs(ctx)
+                HdrPolicy.caps(ctx) to HdrPolicy.prefs(ctx).let { if (dvBase) it.copy(dvHardware = false) else it }
             }))
             .setLoadControl(load)
             .setTrackSelector(selector)
@@ -216,21 +223,30 @@ class ExoEngine(private val ctx: Context, private val host: FrameLayout, private
                     }
                 } && tracks.groups.none { g -> g.type == C.TRACK_TYPE_VIDEO && g.isSupported }
                 if (dvOnly) {
+                    // the DV decoder takes no part of this file: once more without it (profile 5 in our own
+                    // render), and only that try's failure is final
                     player.stop()
-                    listener.onError(DV5_MESSAGE, EngineRules.Problem.OTHER)
+                    listener.onError(DV5_MESSAGE, if (dvBase) EngineRules.Problem.OTHER else EngineRules.Problem.DV_PICTURE)
                     return
                 }
                 // no decoder for the picture or for any sound track: Media3 would play black or silent
                 val has = { t: Int -> tracks.groups.any { it.type == t } }
-                if (tracks.groups.isNotEmpty() && EngineRules.tracksUnsupported(has(C.TRACK_TYPE_VIDEO), tracks.isTypeSupported(C.TRACK_TYPE_VIDEO, true),
+                val videoOk = tracks.isTypeSupported(C.TRACK_TYPE_VIDEO, true)
+                if (tracks.groups.isNotEmpty() && EngineRules.tracksUnsupported(has(C.TRACK_TYPE_VIDEO), videoOk,
                         has(C.TRACK_TYPE_AUDIO), tracks.isTypeSupported(C.TRACK_TYPE_AUDIO, true))) {
                     player.stop()
-                    listener.onError(Str.s(R.string.engine_format_not_supported), EngineRules.Problem.FORMAT)
+                    val dv = has(C.TRACK_TYPE_VIDEO) && !videoOk && dovi.plan != null
+                    listener.onError(Str.s(R.string.engine_format_not_supported), if (dv) EngineRules.Problem.DV_PICTURE else EngineRules.Problem.FORMAT)
                     return
                 }
                 listener.onTracksChanged()
             }
-            override fun onPlayerError(e: PlaybackException) = listener.onError(describe(e), EngineRules.problem(e.errorCode))
+            override fun onPlayerError(e: PlaybackException) {
+                // a Dolby Vision file whose picture failed gets one more Media3 try without the DV decoder, not libVLC
+                val failing = (e as? ExoPlaybackException)?.takeIf { it.type == ExoPlaybackException.TYPE_RENDERER }?.rendererFormat
+                val dv = EngineRules.dvPicture(dovi.plan != null, failing?.sampleMimeType ?: failing?.containerMimeType)
+                listener.onError(describe(e), EngineRules.problem(e.errorCode, dv))
+            }
         })
     }
 

@@ -84,6 +84,7 @@
     <string name="player_cannot_play">Не получилось воспроизвести</string>
     <string name="player_delay">Задержка</string>
     <string name="player_down_subtitles_sound_picture">Вниз: субтитры, звук, картинка</string>
+    <string name="player_dv_decoder_failed">Декодер Dolby Vision не справился, играю без него</string>
     <string name="player_ends_at">Закончится в %1$s</string>
     <string name="player_error_keys">OK: попробовать ещё раз.  Назад: выйти</string>
     <string name="player_expect_pauses_pick_a_torrent">Будут остановки. Выберите раздачу с большим числом сидов или полегче</string>

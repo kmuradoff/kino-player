@@ -305,8 +305,11 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
         }
     }
 
-    /** The current engine when it is libVLC (a fallback or a share), to keep it on a retry. */
-    private fun keep(): EngineRules.Plan? = plan.takeIf { engineIsVlc }
+    /**
+     * The current plan when it is not the first choice (libVLC for a fallback or a share, Media3 without the Dolby
+     * Vision decoder), to keep it on a retry.
+     */
+    private fun keep(): EngineRules.Plan? = plan.takeIf { engineIsVlc || it.why == EngineRules.Why.DV_BASE }
 
     /** Запуск серии [i]. [forced] — движок задан (запасной после сбоя Media3), null — решают [EngineRules]. */
     private fun play(i: Int, startMs: Long, forced: EngineRules.Plan? = null) {
@@ -339,6 +342,7 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
             engine!!.setAspect(cfg.string(K.ASPECT))
         }
         val e = engine!!
+        (e as? ExoEngine)?.dvBase = want.why == EngineRules.Why.DV_BASE
         val subs = SubPrep.prepare(this, item.uri, item.subs, cfg, wantVlc, subDelay)
         e.setRequest(headers, streamType.takeIf { item.uri == streamUri })
         e.setSubtitleEncoding(subs.charset)
@@ -453,7 +457,8 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
             play(index, engine?.position ?: 0L, keep())
             return
         }
-        if (item != null && TorrServe.isTorrServe(item.uri) && problem != EngineRules.Problem.FORMAT) {
+        if (item != null && TorrServe.isTorrServe(item.uri) && problem != EngineRules.Problem.FORMAT
+                && problem != EngineRules.Problem.DV_PICTURE) {
             // торрент не успел подгрузиться (мало сидов, медленная сеть): это не «формат не тот», а пауза
             // в данных. Ждём и продолжаем с того же места, до 5 раз на одну серию.
             if (torrRetryIndex != index) { torrRetryIndex = index; torrRetries = 0 }
@@ -468,7 +473,15 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
             error.visibility = View.VISIBLE
             return
         }
-        val next = EngineRules.afterError(item?.uri?.scheme, problem, plan.kind, fellBack)
+        val next = EngineRules.afterError(item?.uri?.scheme, problem, plan.kind, fellBack, plan.why)
+        if (next?.why == EngineRules.Why.DV_BASE) {
+            // the Dolby Vision decoder failed: the same file on Media3 without it (profiles 7 and 8 as HDR10, profile 5
+            // through our own render), never libVLC (EngineRules)
+            val pos = engine?.position?.takeIf { it > 0 } ?: startFrom
+            play(index, pos, next)
+            showToast(Str.s(R.string.player_dv_decoder_failed), "", 3500)
+            return
+        }
         if (next != null) {
             // Media3 cannot play this format or read this SMB server: the same file on libVLC from the same place
             fellBack = true
