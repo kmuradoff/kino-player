@@ -71,7 +71,7 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
 
     private val handler = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
-    private val clockFormat = SimpleDateFormat("HH:mm", Locale("ru"))
+    private val clockFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
 
     private var items: List<Item> = emptyList()
     /** Id списка серий в [Playlists], если видео открыто из списка (или список восстановлен по истории). */
