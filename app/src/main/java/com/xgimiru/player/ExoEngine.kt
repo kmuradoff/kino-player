@@ -458,7 +458,11 @@ class ExoEngine(private val ctx: Context, private val host: FrameLayout, private
         host.addView(sv, 0, FrameLayout.LayoutParams(-1, -1))
         view.videoSurfaceView?.visibility = View.GONE
         doviView = sv
-        val r = DoviRenderer(sv, dovi, doviHdr) { surface -> player.setVideoSurface(surface) }
+        val r = DoviRenderer(sv, dovi, doviHdr, onFailure = {
+            // our profile 5 render cannot run here: the error is shown (libVLC would show green and purple)
+            player.stop()
+            listener.onError(Str.s(R.string.engine_dv5_render_failed), EngineRules.Problem.DV_FINAL)
+        }) { surface -> player.setVideoSurface(surface) }
         r.scaleMode = currentScale
         player.videoSize.let { r.setVideoSize(it.width, it.height, it.pixelWidthHeightRatio) }
         player.setVideoFrameMetadataListener(r)

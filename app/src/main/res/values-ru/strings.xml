@@ -11,6 +11,7 @@
     <string name="dlna_lumen_play_on">Lumen Play на %1$s</string>
     <string name="engine_drm">Поток защищён (DRM), такой Lumen Play не показывает.</string>
     <string name="engine_dv5_message">Это Dolby Vision «профиль 5». В прошивке проектора декодер Dolby Vision выключен, поэтому картинку такого файла не покажет ни один плеер.\n\nНужен другой файл этого фильма: HDR10, HDR, SDR или «HDR.DV», они идут нормально.</string>
+    <string name="engine_dv5_render_failed">Эту картинку Dolby Vision «профиль 5» на этом устройстве не показать: его графическому чипу не хватает функции, нужной нашей обработке картинки.</string>
     <string name="engine_format_not_supported">Формат не поддерживается.</string>
     <string name="engine_format_not_supported_code">Формат не поддерживается (%1$s).</string>
     <string name="engine_load_failed">Видео не загружается: источник отвечает слишком медленно или оборвал связь.</string>

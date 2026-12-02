@@ -13,6 +13,7 @@
     <string name="dlna_lumen_play_on">Lumen Play on %1$s</string>
     <string name="engine_drm">The stream is protected (DRM). Lumen Play cannot show it.</string>
     <string name="engine_dv5_message">This is Dolby Vision \"profile 5\". The Dolby Vision decoder is off in the projector firmware, so no player can show the picture of this file.\n\nTake another file of this film: HDR10, HDR, SDR or \"HDR.DV\" play fine.</string>
+    <string name="engine_dv5_render_failed">This Dolby Vision \"profile 5\" picture cannot be shown on this device: its graphics chip lacks a feature our picture conversion needs.</string>
     <string name="engine_format_not_supported">This format is not supported.</string>
     <string name="engine_format_not_supported_code">This format is not supported (%1$s).</string>
     <string name="engine_load_failed">The video does not load: the source answers too slowly or dropped the connection.</string>
