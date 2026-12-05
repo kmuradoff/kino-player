@@ -1,0 +1,11 @@
+Lumen Play 2.0.2
+
+Lumen Play говорит на языке системы: на русской системе по-русски, на любой другой по-английски. Часы в плеере идут в формате системы.
+Dolby Vision: если декодер Dolby Vision не справился с фильмом, плеер сразу открывает его ещё раз без этого декодера. Профили 7 и 8 идут как HDR10, профиль 5 через собственную обработку цвета Lumen Play. Раньше такой фильм уходил в VLC и шёл без Dolby Vision.
+Если видеочип не умеет обработку профиля 5, плеер пишет об этом, а не закрывается.
+Полосу перемотки на Android 9 и новее рисует видеочип, процессору во время просмотра меньше работы.
+
+Lumen Play follows the system language: Russian on a Russian system, English on any other. The player clock uses the system format.
+Dolby Vision: when the Dolby Vision decoder fails on a film, the player opens it once more without that decoder. Profiles 7 and 8 play as HDR10, profile 5 through Lumen Play's own colour processing. Before, such a film went to VLC and played without Dolby Vision.
+If the graphics chip cannot run the profile 5 processing, the player says so instead of closing.
+On Android 9 and newer the seek bar is drawn by the graphics chip, so playback costs the processor less.
