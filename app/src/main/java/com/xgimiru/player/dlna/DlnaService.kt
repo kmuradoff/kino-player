@@ -19,7 +19,8 @@ import android.os.Build
 import android.os.IBinder
 import com.xgimiru.player.SettingsActivity
 import com.xgimiru.player.send.SendServer
-import com.xgimiru.player.ui.tr
+import com.xgimiru.player.R
+import com.xgimiru.player.ui.Str
 
 /**
  * Служба переднего плана для приёма видео по сети, запускается при включении устройства, после
@@ -99,15 +100,14 @@ class DlnaService : Service() {
         val nm = getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CHANNEL) == null) {
             nm.createNotificationChannel(NotificationChannel(CHANNEL,
-                tr("Трансляция с телефона", "Casting from a phone"), NotificationManager.IMPORTANCE_MIN))
+                Str.s(R.string.dlna_casting_from_a_phone), NotificationManager.IMPORTANCE_MIN))
         }
         val open = PendingIntent.getActivity(this, 1, Intent(this, SettingsActivity::class.java).putExtra("section", "casting"),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_menu_share)
-            .setContentTitle(if (DlnaSettings.enabled(this)) tr("Lumen Play виден телефонам и компьютерам как телевизор",
-                "Lumen Play is visible to phones and computers as a TV")
-                else tr("Lumen Play принимает видео из браузера на компьютере", "Lumen Play accepts videos from a computer browser"))
+            .setContentTitle(if (DlnaSettings.enabled(this)) Str.s(R.string.dlna_lumen_play_is_visible_to)
+                else Str.s(R.string.dlna_lumen_play_accepts_videos_from))
             .setContentText(DlnaSettings.friendlyName(this))
             .setContentIntent(open)
             .setOngoing(true)

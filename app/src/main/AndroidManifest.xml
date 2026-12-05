@@ -6,25 +6,26 @@
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
-    <!-- субтитры .srt/.ass рядом с видео на флешке: без него Android показывает приложению только сами видео -->
+    <!-- .srt/.ass subtitles next to a video on a USB stick: without it Android shows the app only the videos -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
-    <!-- папки в сети: поиск серверов SMB, DLNA и mDNS в локальной сети (libVLC), DLNA-рендерер (dlna/DlnaService): поиск SSDP по Wi-Fi, смена сети -->
+    <!-- network folders: finding SMB, DLNA and mDNS servers on the local network (libVLC), the DLNA renderer (dlna/DlnaService): SSDP search over Wi-Fi, network changes -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- встроенный TorrServer (TorrService) и его запуск при включении в режиме для Лампы, приёмник видео (DlnaService) -->
+    <!-- the built-in TorrServer (TorrService) and its start at boot in the mode for Lampa, the video receiver (DlnaService) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- видео с телефона или из браузера открывается, даже когда Lumen Play в фоне -->
+    <!-- a video from a phone or a browser opens even when Lumen Play is in the background -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <!-- «Продолжить просмотр» лаунчера: свои строки WatchNextPrograms -->
+    <!-- the launcher's "Continue watching": our own WatchNextPrograms rows -->
     <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" />
 
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <application
+        android:name=".LumenPlayApp"
         android:label="@string/app_name"
         android:icon="@drawable/ic_app"
         android:banner="@drawable/banner"
@@ -32,7 +33,7 @@
         android:usesCleartextTraffic="true"
         android:allowBackup="false">
 
-        <!-- «Продолжить просмотр» -->
+        <!-- "Continue watching" -->
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -43,7 +44,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Сам плеер: его выбирают файловые менеджеры и любые приложения с видео -->
+        <!-- The player itself: file managers and any app with a video pick it -->
         <activity
             android:name=".PlayerActivity"
             android:exported="true"
@@ -119,7 +120,7 @@
             </intent-filter>
         </activity>
 
-        <!-- встроенный TorrServer: работает, пока смотрите торрент или всё время в режиме для Лампы (127.0.0.1:8090) -->
+        <!-- the built-in TorrServer: runs while a torrent plays, or all the time in the mode for Lampa (127.0.0.1:8090) -->
         <service
             android:name=".TorrService"
             android:exported="false"
@@ -130,7 +131,7 @@
             </intent-filter>
         </receiver>
 
-        <!-- DLNA: телефоны и компьютеры видят Lumen Play как телевизор, плюс приёмник «Отправить на Lumen Play» из браузера -->
+        <!-- DLNA: phones and computers see Lumen Play as a TV, plus the "Send to Lumen Play" receiver for the browser -->
         <service
             android:name=".dlna.DlnaService"
             android:exported="false"
@@ -138,7 +139,7 @@
         <receiver android:name=".dlna.DlnaService$Boot" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <!-- после обновления Lumen Play приёмник видео поднимается сам, без открытия приложения -->
+                <!-- after a Lumen Play update the video receiver starts by itself, without opening the app -->
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
@@ -146,9 +147,9 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|navigation|smallestScreenSize|uiMode"
             android:theme="@style/Kino.Player" />
 
-        <!-- ответ системного установщика на обновление «Кино» (Updater) -->
+        <!-- the system installer's answer to a Lumen Play update (Updater) -->
         <receiver android:name=".Updater$Done" android:exported="false" />
-        <!-- обложки «Продолжить просмотр» (только чтение, только files/art) -->
+        <!-- "Continue watching" pictures (read only, files/art only) -->
         <provider android:name=".Art" android:authorities="com.xgimiru.player.art" android:exported="true" />
     </application>
 </manifest>

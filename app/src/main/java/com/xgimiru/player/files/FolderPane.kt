@@ -32,8 +32,8 @@ import com.xgimiru.player.ui.Pane
 import com.xgimiru.player.ui.Ui
 import com.xgimiru.player.ui.chip
 import com.xgimiru.player.ui.round
-import com.xgimiru.player.ui.tr
 import com.xgimiru.player.TorrentActivity
+import com.xgimiru.player.ui.Str
 
 /**
  * A folder as a table: name, length, quality, size, with the focused file's card on the right (picture,
@@ -49,7 +49,6 @@ class FolderPane(
     private val root = FrameLayout(act)
     override val view: View = root
     private val p = { v: Number -> Ui.px(act, v) }
-    private val ru get() = tr("ru", "en") == "ru"
     private val stack = ArrayList<Pair<String, String>>()   // (name, uri) of the open folders
     private var listing: Listing? = null
     private var items: List<FileItem> = emptyList()
@@ -116,8 +115,8 @@ class FolderPane(
             addView(okLabel)
             longOk.apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                addView(key(tr("Долго OK", "Hold OK")), Ui.linear(-2, p(30)).apply { rightMargin = p(10) })
-                addView(Ui.t(act, 20, 450, Ui.T3).apply { text = tr("С начала, убрать из истории", "From the start, off the history") })
+                addView(key(Str.s(R.string.folder_hold_ok)), Ui.linear(-2, p(30)).apply { rightMargin = p(10) })
+                addView(Ui.t(act, 20, 450, Ui.T3).apply { text = Str.s(R.string.folder_from_the_start_off_the) })
             }
             addView(longOk, Ui.linear(-2, -2).apply { leftMargin = p(28) })
         }
@@ -132,8 +131,8 @@ class FolderPane(
         fun h(t: String, w: Int, right: Boolean = false, weight: Float = 0f) = addView(Ui.t(act, 19, 560, Ui.T3).apply {
             text = t; gravity = if (right) Gravity.END else Gravity.START
         }, Ui.linear(w, -2, weight).apply { if (childCount > 0) leftMargin = p(18) })
-        h("", p(52)); h(tr("Имя", "Name"), 0, weight = 1f); h(tr("Время", "Time"), p(128), true)
-        h(tr("Качество", "Quality"), p(112)); h(tr("Размер", "Size"), p(92), true)
+        h("", p(52)); h(Str.s(R.string.folder_name), 0, weight = 1f); h(Str.s(R.string.folder_time), p(128), true)
+        h(Str.s(R.string.quality), p(112)); h(Str.s(R.string.size), p(92), true)
         background = android.graphics.drawable.LayerDrawable(arrayOf(ColorDrawable(Ui.LINE))).apply { setLayerInset(0, 0, p(43), 0, 0) }
     }
 
@@ -153,14 +152,14 @@ class FolderPane(
             // it inside the folder (never the left list), the table takes it back when the folder arrives
             if (list.hasFocus()) {
                 wantFocus = true
-                message.text = tr("Открываю…", "Opening…")
+                message.text = Str.s(R.string.folder_opening)
                 message.visibility = View.VISIBLE
                 message.isFocusable = true
                 message.requestFocus()
             }
             items = emptyList(); (list.adapter as BaseAdapter).notifyDataSetChanged(); insp.removeAllViews()
         }
-        message.text = tr("Открываю…", "Opening…")
+        message.text = Str.s(R.string.folder_opening)
         message.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
         source.list(uri) { l, err ->
             if (stack.lastOrNull()?.second != uri) return@list
@@ -169,11 +168,10 @@ class FolderPane(
             val played = if (playedFrom == uri) lastPlayed() else -1
             val at = (if (played >= 0) played else restore[uri] ?: l?.start ?: 0).coerceAtMost(items.size - 1)
             (list.adapter as BaseAdapter).notifyDataSetChanged()
-            meta.text = Fmt.objects(items.size, ru) + tr(", по имени", ", by name")
+            meta.text = Str.s(R.string.folder_items_by_name, Fmt.objects(items.size))
             message.text = when {
-                err != null -> tr("Папка не открылась. Проверьте, что компьютер или NAS включён и в той же сети.",
-                    "The folder did not open. Check that the computer or NAS is on and in the same network.")
-                items.isEmpty() -> tr("Здесь нет видео.", "No videos here.")
+                err != null -> Str.s(R.string.folder_the_folder_did_not_open)
+                items.isEmpty() -> Str.s(R.string.folder_no_videos_here)
                 else -> ""
             }
             message.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
@@ -310,14 +308,14 @@ class FolderPane(
             val same = item === f
             item = f
             name.text = if (f.dir) f.name else Name.parse(f.title).let { n -> if (n.episode != null) f.title else n.title }
-            file.text = if (f.dir) tr("Папка", "Folder") else f.name
+            file.text = if (f.dir) Str.s(R.string.folder_folder) else f.name
             val facts = Probe.cached(f.uri)
             du.text = when {
-                f.dir && f.count >= 0 -> Fmt.files(f.count, ru)
-                facts != null && facts.durationMs > 0 -> Fmt.duration(facts.durationMs, ru)
+                f.dir && f.count >= 0 -> Fmt.files(f.count)
+                facts != null && facts.durationMs > 0 -> Fmt.duration(facts.durationMs)
                 else -> ""
             }
-            sz.text = if (f.size > 0) Fmt.size(f.size, ru) else ""
+            sz.text = if (f.size > 0) Fmt.size(f.size) else ""
             qc.removeAllViews()
             if (!f.dir && !f.torrent) Badges.chips(facts, f.name).forEach { qc.addView(chip(act, it), Ui.linear(-2, p(28)).apply { rightMargin = p(6) }) }
             val h = if (f.dir || f.torrent) null else History.get(act, History.key(Uri.parse(f.uri)))
@@ -358,7 +356,7 @@ class FolderPane(
         val f = items.getOrNull(pos) ?: run { insp.removeAllViews(); return }
         if (pos == shownAt && insp.childCount > 0) return
         shownAt = pos
-        okLabel.text = if (f.dir || f.torrent) tr("Открыть", "Open") else tr("Смотреть", "Watch")
+        okLabel.text = if (f.dir || f.torrent) Str.s(R.string.folder_open) else Str.s(R.string.watch)
         longOk.visibility = if (f.dir || f.torrent) View.GONE else View.VISIBLE
         if (f.torrent) { torrentCard(f); return }
         if (f.dir) folderCard(f) else fileCard(f, Probe.cached(f.uri))
@@ -374,9 +372,9 @@ class FolderPane(
             addView(ImageView(act).apply { setImageDrawable(Ui.icon(act, R.drawable.ic_folder_open, Ui.T3)) }, Ui.frame(p(110), p(110), Gravity.CENTER))
         }, Ui.linear(p(404), p(227)))
         col.addView(Ui.t(act, 36, 680, Ui.T1, 2, spacing = -.5f).apply { text = f.name }, Ui.linear(-1, -2).apply { topMargin = p(26) })
-        col.addView(Ui.t(act, 23, 450, Ui.T2).apply { text = tr("Папка", "Folder") + if (f.count >= 0) " · " + Fmt.files(f.count, ru) else "" },
+        col.addView(Ui.t(act, 23, 450, Ui.T2).apply { text = Str.s(R.string.folder_folder) + if (f.count >= 0) " · " + Fmt.files(f.count) else "" },
             Ui.linear(-1, -2).apply { topMargin = p(10) })
-        if (f.inside.isNotEmpty()) col.addView(kv(listOf(tr("Внутри", "Inside") to f.inside.joinToString("\n"))), Ui.linear(-1, -2).apply { topMargin = p(26) })
+        if (f.inside.isNotEmpty()) col.addView(kv(listOf(Str.s(R.string.folder_inside) to f.inside.joinToString("\n"))), Ui.linear(-1, -2).apply { topMargin = p(26) })
         insp.addView(col, Ui.frame(-1, -2))
     }
 
@@ -387,10 +385,10 @@ class FolderPane(
             addView(ImageView(act).apply { setImageDrawable(Ui.icon(act, R.drawable.ic_download, Ui.T3)) }, Ui.frame(p(110), p(110), Gravity.CENTER))
         }, Ui.linear(p(404), p(227)))
         col.addView(Ui.t(act, 36, 680, Ui.T1, 2, spacing = -.5f).apply { text = f.title }, Ui.linear(-1, -2).apply { topMargin = p(26) })
-        col.addView(Ui.t(act, 23, 450, Ui.T2).apply { text = tr("Торрент", "Torrent") + if (f.size > 0) " · " + Fmt.size(f.size, ru) else "" },
+        col.addView(Ui.t(act, 23, 450, Ui.T2).apply { text = Str.s(R.string.torrent) + if (f.size > 0) " · " + Fmt.size(f.size) else "" },
             Ui.linear(-1, -2).apply { topMargin = p(10) })
         col.addView(Ui.t(act, 21, 450, Ui.T3, 4).apply {
-            text = tr("Откроется во встроенном TorrServer: список видео, потом просмотр.", "Opens in the built-in TorrServer: the list of videos, then playback.")
+            text = Str.s(R.string.folder_opens_in_the_built_in)
             setLineSpacing(0f, 1.3f)
         }, Ui.linear(-1, -2).apply { topMargin = p(26) })
         insp.addView(col, Ui.frame(-1, -2))
@@ -405,7 +403,7 @@ class FolderPane(
         val none = LinearLayout(act).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
             addView(ImageView(act).apply { setImageDrawable(Ui.icon(act, R.drawable.ic_movie, Ui.T3)) }, Ui.linear(p(64), p(64)))
-            addView(Ui.t(act, 20, 450, Ui.T3).apply { text = tr("Обложки нет", "No picture"); gravity = Gravity.CENTER }, Ui.linear(-2, -2).apply { topMargin = p(8) })
+            addView(Ui.t(act, 20, 450, Ui.T3).apply { text = Str.s(R.string.folder_no_picture); gravity = Gravity.CENTER }, Ui.linear(-2, -2).apply { topMargin = p(8) })
         }
         still.addView(none, Ui.frame(-1, -1))
         still.addView(img, Ui.frame(-1, -1))
@@ -418,8 +416,8 @@ class FolderPane(
         Arts.find(act, f.uri, f.title, listing?.names) { a -> (a.wide ?: a.poster)?.let { Img.load(img, it, 820); none.visibility = View.GONE } }
         col.addView(still, Ui.linear(p(404), p(227)))
         col.addView(Ui.t(act, 36, 680, Ui.T1, 2, spacing = -.5f).apply { text = n.title }, Ui.linear(-1, -2).apply { topMargin = p(26) })
-        val dur = facts?.durationMs?.takeIf { it > 0 }?.let { Fmt.duration(it, ru) }
-        val ep = if (n.episode != null) tr("Сезон ${n.season ?: 1} · Серия ${n.episode}", "Season ${n.season ?: 1} · Episode ${n.episode}") else n.year
+        val dur = facts?.durationMs?.takeIf { it > 0 }?.let { Fmt.duration(it) }
+        val ep = if (n.episode != null) Str.s(R.string.season_episode, n.season ?: 1, n.episode) else n.year
         col.addView(Ui.t(act, 23, 450, Ui.T2).apply { text = listOfNotNull(ep, dur).joinToString(" · ") }, Ui.linear(-1, -2).apply { topMargin = p(10) })
         val external = f.subs.mapNotNull { SubtitleText.language(Uri.parse(it).lastPathSegment ?: "") }
         val subLangs = (facts?.subs.orEmpty() + external).ifEmpty { if (f.subs.isNotEmpty()) listOf("und") else emptyList() }
@@ -431,11 +429,11 @@ class FolderPane(
             sub?.let { addView(badge(it, R.drawable.ic_closed_caption), Ui.linear(-2, p(36)).apply { rightMargin = p(8) }) }
         }, Ui.linear(-1, -2).apply { topMargin = p(20) })
         val rows = ArrayList<Pair<String, String>>()
-        Badges.names(facts?.audio.orEmpty(), ru)?.let { rows += tr("Звук", "Sound") to it }
-        Badges.names(subLangs, ru, plural = true)?.let { rows += tr("Субтитры", "Subtitles") to it }
-        if (f.size > 0) rows += tr("Размер", "Size") to Fmt.size(f.size, ru)
-        if (h != null) rows += tr("Осталось", "Left") to Fmt.duration(h.duration - h.position, ru)
-        else if (History.watched(act).any { it.key == History.key(Uri.parse(f.uri)) }) rows += tr("Просмотр", "Watched") to tr("Досмотрен", "To the end")
+        Badges.names(facts?.audio.orEmpty())?.let { rows += Str.s(R.string.sound) to it }
+        Badges.names(subLangs, plural = true)?.let { rows += Str.s(R.string.subtitles) to it }
+        if (f.size > 0) rows += Str.s(R.string.size) to Fmt.size(f.size)
+        if (h != null) rows += Str.s(R.string.folder_left) to Fmt.duration(h.duration - h.position)
+        else if (History.watched(act).any { it.key == History.key(Uri.parse(f.uri)) }) rows += Str.s(R.string.folder_watched) to Str.s(R.string.folder_to_the_end)
         if (rows.isNotEmpty()) col.addView(kv(rows), Ui.linear(-1, -2).apply { topMargin = p(26) })
         col.addView(Ui.t(act, 18, 450, Ui.T3, 3).apply { text = f.name; setLineSpacing(0f, 1.35f) }, Ui.linear(-1, -2).apply { topMargin = p(22) })
         insp.addView(col, Ui.frame(-1, -2))

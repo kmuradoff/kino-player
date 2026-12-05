@@ -100,7 +100,7 @@ class DoviRenderer(
         if (releaseToPts.size > 64) releaseToPts.keys.sorted().take(32).forEach { releaseToPts.remove(it) }
     }
 
-    fun stats() = "кадров $framesDrawn, с метаданными $framesWithMeta"
+    fun stats() = "frames $framesDrawn, with metadata $framesWithMeta"
 
     fun release() {
         output.holder.removeCallback(this)
@@ -313,6 +313,7 @@ void main() {
 }
 """
 
+        // i18n-data: GLSL source (its notes are shader comments), compiled, never shown
         private const val FRAGMENT = """#version 300 es
 #extension GL_EXT_YUV_target : require
 precision highp float;

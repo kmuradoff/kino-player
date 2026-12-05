@@ -2,16 +2,16 @@ package com.xgimiru.player
 
 import org.videolan.libvlc.interfaces.IMedia
 import java.util.Locale
+import com.xgimiru.player.ui.Str
 
-/** Человеческие названия дорожек и формата видео (данные от libVLC). */
+/** Plain names of tracks and of the video format (data from libVLC), in the interface language. */
 object Formats {
-    private val RU = Locale("ru")
-
     fun language(code: String?): String? {
         if (code.isNullOrBlank() || code == "und") return null
-        val name = Locale.forLanguageTag(code.trim()).getDisplayLanguage(RU)
-        if (name.isBlank() || name.equals(code, true)) return code.replaceFirstChar { it.titlecase(RU) }
-        return name.replaceFirstChar { it.titlecase(RU) }
+        val ui = Locale.getDefault()
+        val name = Locale.forLanguageTag(code.trim()).getDisplayLanguage(ui)
+        if (name.isBlank() || name.equals(code, true)) return code.replaceFirstChar { it.titlecase(ui) }
+        return name.replaceFirstChar { it.titlecase(ui) }
     }
 
     fun audio(t: IMedia.AudioTrack?, fallback: String): String {
@@ -33,7 +33,7 @@ object Formats {
         ).distinct().joinToString(" · ").ifBlank { clean(fallback) }
     }
 
-    /** «4K · HEVC», «1080p · AVC», «SD · MPEG-4» */
+    /** "4K · HEVC", "1080p · AVC", "SD · MPEG-4" */
     fun video(t: IMedia.VideoTrack?): String? {
         t ?: return null
         val w = t.width; val h = t.height
@@ -48,16 +48,18 @@ object Formats {
         return listOfNotNull(res, codec(t.codec)).joinToString(" · ").ifBlank { null }
     }
 
-    /** Название дорожки от VLC вида «Дорожка 1 - [Русский]» — без номера. */
-    private fun clean(s: String) = s.replace(Regex("^(Track|Дорожка)\\s*\\d+\\s*-?\\s*"), "").trim('[', ']', ' ').ifBlank { s }
+    /** A VLC track name like "Track 1 - [English]" without its number (VLC names tracks in its own language). */
+    private fun clean(s: String) = s.replace(TRACK_NO, "").trim('[', ']', ' ').ifBlank { s }
+
+    private val TRACK_NO = Regex("^(Track|Дорожка)\\s*\\d+\\s*-?\\s*") // i18n-data: VLC's own Russian track names, never shown
 
     private fun channels(n: Int) = when (n) {
         0 -> null
-        1 -> "моно"
+        1 -> Str.s(R.string.track_mono)
         2 -> "2.0"
         6 -> "5.1"
         8 -> "7.1"
-        else -> "$n кан."
+        else -> Str.s(R.string.track_channels, n)
     }
 
     fun codec(fourcc: String?): String? = when (fourcc?.trim()?.lowercase()) {
@@ -85,12 +87,12 @@ object Formats {
         else -> null
     }
 
-    /** Название из имени файла: «Stranger.Things.S04E05.1080p.mkv» → «Stranger Things S04E05 1080p». */
+    /** A title from the file name: "Stranger.Things.S04E05.1080p.mkv" -> "Stranger Things S04E05 1080p". */
     fun titleFromPath(path: String?): String {
-        val name = path?.substringAfterLast('/')?.substringBeforeLast('.') ?: return "Видео"
+        val name = path?.substringAfterLast('/')?.substringBeforeLast('.') ?: return Str.s(R.string.video)
         return runCatching { java.net.URLDecoder.decode(name.replace("+", "%2B"), "UTF-8") }.getOrDefault(name)
                         // "Дюна. Часть вторая" keeps its second part after a colon, dotted release names get spaces
             .let { if (' ' in it) it.replace(Regex("(\\p{L}{3,})\\. (?=\\p{Lu})"), "$1: ") else it }
-            .replace('.', ' ').replace('_', ' ').replace(Regex("\\s+"), " ").trim().ifBlank { "Видео" }
+            .replace('.', ' ').replace('_', ' ').replace(Regex("\\s+"), " ").trim().ifBlank { Str.s(R.string.video) }
     }
 }

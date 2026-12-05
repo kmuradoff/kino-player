@@ -1,6 +1,8 @@
 package com.xgimiru.player.media
 
 import java.util.Locale
+import com.xgimiru.player.R
+import com.xgimiru.player.ui.Str
 
 /** What a video file holds: size of the picture, HDR kind, sound and subtitle languages. */
 data class MediaFacts(
@@ -63,13 +65,21 @@ object Badges {
         langs.map { it.lowercase(Locale.ROOT) }.filter { it.isNotEmpty() && it != "und" }.map { two(it).uppercase(Locale.ROOT) }
             .distinct().joinToString(", ").ifEmpty { null }
 
-    /** "Русский, английский" (sound) or "Русские, английские" (subtitles, [plural]). */
-    fun names(langs: List<String>, ru: Boolean, plural: Boolean = false): String? {
-        val out = langs.map { it.lowercase(Locale.ROOT) }.filter { it.isNotEmpty() && it != "und" }.map(::two).distinct().map { c ->
-            if (ru) (if (plural) RU_PL[c] else RU[c]) ?: c.uppercase(Locale.ROOT) else Locale(c).getDisplayLanguage(Locale.ENGLISH).ifEmpty { c }
-        }
+    /** "Russian, English" (sound) or the subtitles' form ([plural]: Russian has its own plural for them). */
+    fun names(langs: List<String>, plural: Boolean = false): String? {
+        val out = langs.map { it.lowercase(Locale.ROOT) }.filter { it.isNotEmpty() && it != "und" }.map(::two).distinct().map { langName(it, plural) }
         if (out.isEmpty()) return null
-        return out.mapIndexed { i, s -> if (i == 0) s.replaceFirstChar { it.titlecase(Locale.ROOT) } else if (ru) s.lowercase(Locale.ROOT) else s }.joinToString(", ")
+        return out.mapIndexed { i, s -> if (i == 0) s.replaceFirstChar { it.titlecase(Locale.getDefault()) } else s }.joinToString(", ")
+    }
+
+    /** The languages Lumen Play names from its own texts (R.array.media_lang_names, same order); any other one from Java. */
+    val LANG_CODES = listOf("ru", "en", "uk", "kk", "de", "fr", "es", "it", "pt", "pl", "tr", "ja", "ko", "zh", "be")
+
+    /** The name of a language code in the interface language, as it reads inside a sentence (Russian writes it in lower case). */
+    fun langName(code: String, plural: Boolean = false): String {
+        val i = LANG_CODES.indexOf(code)
+        if (i >= 0) return Str.a(if (plural) R.array.media_lang_names_plural else R.array.media_lang_names)[i]
+        return Locale(code).getDisplayLanguage(Locale.getDefault()).ifEmpty { code.uppercase(Locale.ROOT) }
     }
 
     /** ISO 639-2 (rus, eng, ger) to two letters. */
@@ -78,8 +88,4 @@ object Badges {
     private val THREE = mapOf("rus" to "ru", "eng" to "en", "ukr" to "uk", "kaz" to "kk", "ger" to "de", "deu" to "de",
         "fre" to "fr", "fra" to "fr", "spa" to "es", "ita" to "it", "por" to "pt", "pol" to "pl", "tur" to "tr",
         "jpn" to "ja", "kor" to "ko", "chi" to "zh", "zho" to "zh", "bel" to "be")
-    private val RU = mapOf("ru" to "русский", "en" to "английский", "uk" to "украинский", "kk" to "казахский", "de" to "немецкий",
-        "fr" to "французский", "es" to "испанский", "it" to "итальянский", "pt" to "португальский", "pl" to "польский",
-        "tr" to "турецкий", "ja" to "японский", "ko" to "корейский", "zh" to "китайский", "be" to "белорусский")
-    private val RU_PL = RU.mapValues { (_, v) -> v.removeSuffix("ий") + "ие" }
 }

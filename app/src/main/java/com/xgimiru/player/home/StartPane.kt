@@ -26,7 +26,7 @@ import com.xgimiru.player.ui.Pane
 import com.xgimiru.player.ui.Ui
 import com.xgimiru.player.ui.emptyState
 import com.xgimiru.player.ui.round
-import com.xgimiru.player.ui.tr
+import com.xgimiru.player.ui.Str
 
 /**
  * Start screen: "Продолжить просмотр" as two big pictures, then "Недавно смотрели" (finished and older
@@ -36,7 +36,6 @@ class StartPane(private val act: Activity, private val nav: Nav, private val his
     private val root = FrameLayout(act).apply { clipChildren = false; clipToPadding = false }
     override val view: View = root
     private val p = { v: Number -> Ui.px(act, v) }
-    private val ru get() = tr("ru", "en") == "ru"
     private var first: View? = null
     private var lastFocus: View? = null
     /** Just built: the first picture takes the focus, not whatever Android focused while the window was laid out. */
@@ -57,16 +56,15 @@ class StartPane(private val act: Activity, private val nav: Nav, private val his
         val shown = if (historyOnly) emptySet() else cont.take(CARDS).map { it.key }.toSet()
         val recent = History.recent(act).filter { it.key !in shown }
         if (cont.isEmpty() && recent.isEmpty()) {
-            root.addView(emptyState(act, if (historyOnly) tr("История", "History") else "Lumen Play",
-                tr("Здесь появится то, что вы смотрели. Выберите слева флешку, память устройства или папку в сети.",
-                    "What you watch shows up here. Pick a USB stick, the device storage or a network folder on the left."),
+            root.addView(emptyState(act, if (historyOnly) Str.s(R.string.history) else "Lumen Play",
+                Str.s(R.string.start_what_you_watch_shows_up),
                 null, null), Ui.at(act, 56, 56, p(1300)))
             return
         }
         if (historyOnly) { history(recent); return }
         var top = 56
         if (cont.isNotEmpty()) {
-            root.addView(Ui.t(act, 44, 680, Ui.T1, spacing = -.8f).apply { text = tr("Продолжить просмотр", "Continue watching") }, Ui.at(act, 56, 56))
+            root.addView(Ui.t(act, 44, 680, Ui.T1, spacing = -.8f).apply { text = Str.s(R.string.start_continue_watching) }, Ui.at(act, 56, 56))
             val strip = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; setPadding(p(50), p(6), p(50), p(20)); clipChildren = false; clipToPadding = false }
             cont.take(CARDS).forEachIndexed { i, e -> strip.addView(card(e), Ui.linear(p(684), -2).apply { if (i > 0) leftMargin = p(20) }) }
             val hs = HorizontalScrollView(act).apply {
@@ -77,14 +75,14 @@ class StartPane(private val act: Activity, private val nav: Nav, private val his
             top = 690
         }
         if (recent.isEmpty()) return
-        root.addView(Ui.t(act, 28, 650, Ui.T1, spacing = -.3f).apply { text = tr("Недавно смотрели", "Recently watched") }, Ui.at(act, 56, top))
+        root.addView(Ui.t(act, 28, 650, Ui.T1, spacing = -.3f).apply { text = Str.s(R.string.start_recently_watched) }, Ui.at(act, 56, top))
         recent.take(if (cont.isEmpty()) 12 else 4).forEachIndexed { i, e ->
             root.addView(row(e), Ui.at(act, 40 + (i % 2) * 704, top + 46 + (i / 2) * 112, p(672), p(104)))
         }
     }
 
     private fun history(list: List<History.Entry>) {
-        root.addView(Ui.t(act, 44, 680, Ui.T1, spacing = -.8f).apply { text = tr("История", "History") }, Ui.at(act, 56, 56))
+        root.addView(Ui.t(act, 44, 680, Ui.T1, spacing = -.8f).apply { text = Str.s(R.string.history) }, Ui.at(act, 56, 56))
         val grid = FrameLayout(act).apply { clipChildren = false; clipToPadding = false }
         list.forEachIndexed { i, e -> grid.addView(row(e), Ui.at(act, 40 + (i % 2) * 704, (i / 2) * 112, p(672), p(104))) }
         val sv = ScrollView(act).apply {
@@ -100,8 +98,8 @@ class StartPane(private val act: Activity, private val nav: Nav, private val his
 
     private fun parts(e: History.Entry): Triple<String, String?, String> {
         val n = Name.parse(e.title)
-        val ep = if (n.episode != null) tr("Сезон ${n.season ?: 1} · Серия ${n.episode}", "Season ${n.season ?: 1} · Episode ${n.episode}") else null
-        val left = tr("осталось ", "") + Fmt.duration(e.duration - e.position, ru) + tr("", " left")
+        val ep = if (n.episode != null) Str.s(R.string.season_episode, n.season ?: 1, n.episode) else null
+        val left = Str.s(R.string.start_time_left, Fmt.duration(e.duration - e.position))
         return Triple(n.title, ep ?: n.year, left)
     }
 
@@ -155,11 +153,11 @@ class StartPane(private val act: Activity, private val nav: Nav, private val his
         val col = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL }
         val t = Ui.t(act, 25, 560, Ui.T1).apply { text = title }
         val s = Ui.t(act, 20, 450, Ui.T3).apply {
-            text = when { what != null && Name.parse(e.title).episode != null -> what; e.finished -> tr("Досмотрен", "Watched"); else -> left }
+            text = when { what != null && Name.parse(e.title).episode != null -> what; e.finished -> Str.s(R.string.start_watched); else -> left }
         }
         col.addView(t); col.addView(s, Ui.linear(-2, -2).apply { topMargin = p(6) })
         r.addView(col, Ui.linear(0, -2, 1f))
-        val w = Ui.t(act, 20, 450, Ui.T3).apply { text = Fmt.whenWatched(e.updated, System.currentTimeMillis(), ru) }
+        val w = Ui.t(act, 20, 450, Ui.T3).apply { text = Fmt.whenWatched(e.updated, System.currentTimeMillis()) }
         r.addView(w, Ui.linear(-2, -2).apply { leftMargin = p(16) })
         Arts.find(act, e.uri, e.title) { a -> Img.load(img, a.wide ?: a.poster, 360) }
         r.setOnFocusChangeListener { _, f ->

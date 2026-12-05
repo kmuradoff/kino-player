@@ -58,8 +58,8 @@ object SubtitleText {
         var prev = ' '
         for (c in s) {
             when {
-                c in 'а'..'я' || c == 'ё' -> score += if (c in "оеаинтс") 2 else 1
-                c in 'А'..'Я' || c == 'Ё' -> if (prev in 'а'..'я') score -= 3
+                c in 'а'..'я' || c == 'ё' -> score += if (c in "оеаинтс") 2 else 1 // i18n-data: Cyrillic letters of the text being decoded
+                c in 'А'..'Я' || c == 'Ё' -> if (prev in 'а'..'я') score -= 3 // i18n-data: Cyrillic letters of the text being decoded
                 c in '\u2500'..'\u25FF' -> score -= 2      // box drawing: DOS bytes read as something else
             }
             prev = c
@@ -96,7 +96,7 @@ object SubtitleText {
      */
     fun match(video: String, names: List<String>, langs: List<String>): List<String> {
         val base = video.substringBeforeLast('.').lowercase()
-        val subsDir = Regex("^(subs?|subtitles?|субтитры)/", RegexOption.IGNORE_CASE)
+        val subsDir = Regex("^(subs?|subtitles?|субтитры)/", RegexOption.IGNORE_CASE) // i18n-data: folder names on drives
         return names.filter { n ->
             val ext = n.substringAfterLast('.', "").lowercase()
             if (ext !in EXTENSIONS) return@filter false

@@ -28,7 +28,7 @@ import com.xgimiru.player.ui.Img
 import com.xgimiru.player.ui.Pane
 import com.xgimiru.player.ui.Ui
 import com.xgimiru.player.ui.round
-import com.xgimiru.player.ui.tr
+import com.xgimiru.player.ui.Str
 
 /**
  * Player settings, Kodi style: sections on the left, rows in the middle, and for subtitles a preview on the
@@ -46,7 +46,6 @@ class SettingsPane(private val act: Activity) : Pane {
     private class Tab(val id: String, val label: String, val icon: Int, val section: Section?)
 
     private val cfg = act.playerSettings()
-    private val ru get() = tr("ru", "en") == "ru"
     private val p = { v: Number -> Ui.px(act, v) }
     private val root = FrameLayout(act)
     override val view: View = root
@@ -65,13 +64,13 @@ class SettingsPane(private val act: Activity) : Pane {
     private var built = false
 
     private val tabs = listOf(
-        Tab("video", tr("Видео", "Video"), R.drawable.ic_movie, Section.VIDEO),
-        Tab("audio", tr("Звук", "Audio"), R.drawable.ic_graphic_eq, Section.AUDIO),
-        Tab("subtitles", tr("Субтитры", "Subtitles"), R.drawable.ic_subtitles, Section.SUBTITLES),
-        Tab("interface", tr("Интерфейс", "Interface"), R.drawable.ic_tune, Section.INTERFACE),
-        Tab("casting", tr("Трансляция", "Casting"), R.drawable.ic_cast, null),
+        Tab("video", Str.s(R.string.video), R.drawable.ic_movie, Section.VIDEO),
+        Tab("audio", Str.s(R.string.audio), R.drawable.ic_graphic_eq, Section.AUDIO),
+        Tab("subtitles", Str.s(R.string.subtitles), R.drawable.ic_subtitles, Section.SUBTITLES),
+        Tab("interface", Str.s(R.string.settings_interface), R.drawable.ic_tune, Section.INTERFACE),
+        Tab("casting", Str.s(R.string.settings_casting), R.drawable.ic_cast, null),
         Tab("torrserver", "TorrServer", R.drawable.ic_dns, null),
-        Tab("about", tr("О приложении", "About"), R.drawable.ic_info, null),
+        Tab("about", Str.s(R.string.settings_about), R.drawable.ic_info, null),
     )
 
     override fun onShow() {
@@ -91,12 +90,12 @@ class SettingsPane(private val act: Activity) : Pane {
 
     private fun build() {
         built = true
-        root.addView(Ui.t(act, 44, 680, Ui.T1, spacing = -.8f).apply { text = tr("Настройки плеера", "Player settings") }, Ui.at(act, 56, 56))
+        root.addView(Ui.t(act, 44, 680, Ui.T1, spacing = -.8f).apply { text = Str.s(R.string.settings_player_settings) }, Ui.at(act, 56, 56))
         tabs.forEachIndexed { i, t -> catViews += category(i, t).also { cats.addView(it, Ui.linear(-1, p(64)).apply { bottomMargin = p(6) }) } }
         root.addView(cats, Ui.at(act, 56, 136, p(256)))
         root.addView(scroll, Ui.at(act, 340, 136, p(604), p(904)))
         root.addView(sheet, Ui.at(act, 340, 136, p(604), -2))
-        preview.addView(Ui.t(act, 17, 650, Ui.T3, spacing = 2.4f).apply { text = tr("Так будет на экране", "How it will look").uppercase() },
+        preview.addView(Ui.t(act, 17, 650, Ui.T3, spacing = 2.4f).apply { text = Str.s(R.string.settings_how_it_will_look).uppercase() },
             Ui.linear(-2, -2).apply { leftMargin = p(4); topMargin = p(6); bottomMargin = p(16) })
         val box = FrameLayout(act).apply { setBackgroundColor(0xFF000000.toInt()); round(p(16).toFloat()) }
         val still = ImageView(act).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
@@ -107,8 +106,7 @@ class SettingsPane(private val act: Activity) : Pane {
         box.addView(subView, Ui.frame(-1, -1))
         preview.addView(box, Ui.linear(p(456), p(300)))
         preview.addView(Ui.t(act, 20, 450, Ui.T3, 4).apply {
-            text = tr("Размер в натуральную величину. Внешние субтитры .srt рядом с видео подхватываются сами.",
-                "Shown at its real size. External .srt subtitles next to a video are picked up by themselves.")
+            text = Str.s(R.string.settings_shown_at_its_real_size)
             setLineSpacing(0f, 1.4f)
         }, Ui.linear(-1, -2).apply { topMargin = p(18) })
         root.addView(preview, Ui.at(act, 976, 136, p(456)))
@@ -122,7 +120,7 @@ class SettingsPane(private val act: Activity) : Pane {
         trial?.let { store.put(it.first, it.second) }
         val s = Settings(store)
         SubStyle.apply(subView, s, SubStyle.textPx(s, act.resources.displayMetrics.heightPixels))
-        subView.setCues(listOf(Cue.Builder().setText(tr("Я же говорила, что он вернётся.", "I told you he would come back.")).build()))
+        subView.setCues(listOf(Cue.Builder().setText(Str.s(R.string.settings_i_told_you_he_would)).build()))
     }
 
     // ── Sections ──
@@ -174,11 +172,11 @@ class SettingsPane(private val act: Activity) : Pane {
         val p = HdrPolicy.prefs(act)
         val out = ArrayList<Row>()
         if (caps.dvHardware) {
-            out += Row.Flag(tr("Dolby Vision через проектор", "Dolby Vision on the display"), { HdrPolicy.prefs(act).dvHardware }) { HdrPolicy.set(act, "dvHardware", it) }
+            out += Row.Flag(Str.s(R.string.settings_dolby_vision_on_the_display), { HdrPolicy.prefs(act).dvHardware }) { HdrPolicy.set(act, "dvHardware", it) }
             if (p.dvHardware && 8 in caps.dvProfiles && 7 !in caps.dvProfiles)
-                out += Row.Flag(tr("Профиль 7 как 8.1", "Profile 7 as 8.1"), { HdrPolicy.prefs(act).p7to81 }) { HdrPolicy.set(act, "dvP7to81", it) }
+                out += Row.Flag(Str.s(R.string.settings_dv_p7_as_81), { HdrPolicy.prefs(act).p7to81 }) { HdrPolicy.set(act, "dvP7to81", it) }
             if (p.dvHardware)
-                out += Row.Flag(tr("Убрать поля кадра (L5)", "Remove frame borders (L5)"), { HdrPolicy.prefs(act).zeroL5 }) { HdrPolicy.set(act, "dvZeroL5", it) }
+                out += Row.Flag(Str.s(R.string.settings_remove_frame_borders_l5), { HdrPolicy.prefs(act).zeroL5 }) { HdrPolicy.set(act, "dvZeroL5", it) }
         }
         if (caps.hdr10PlusDisplay) out += Row.Flag("HDR10+", { HdrPolicy.prefs(act).hdr10Plus }) { HdrPolicy.set(act, "hdr10Plus", it) }
         return out
@@ -187,56 +185,56 @@ class SettingsPane(private val act: Activity) : Pane {
     /** DLNA renderer (phones and computers cast to Lumen Play) and browsers allowed to send videos. */
     private fun casting(): List<Row> {
         val out = ArrayList<Row>()
-        out += Row.Flag(tr("Трансляция с телефона (DLNA)", "Casting from phones (DLNA)"), { DlnaSettings.enabled(act) }) { DlnaSettings.setEnabled(act, it) }
+        out += Row.Flag(Str.s(R.string.settings_casting_from_phones_dlna), { DlnaSettings.enabled(act) }) { DlnaSettings.setEnabled(act, it) }
         if (!DlnaSettings.canOpenFromBackground(act)) DlnaSettings.overlayIntent(act)?.let { i ->
-            out += Row.Action(tr("Открываться поверх других приложений", "Open over other apps"), tr("не разрешено", "not allowed")) {
+            out += Row.Action(Str.s(R.string.settings_open_over_other_apps), Str.s(R.string.settings_not_allowed)) {
                 runCatching { act.startActivity(i) }
             }
         }
         val devices = SendSettings.devices(act)
-        if (devices.isEmpty()) out += Row.Action(tr("Отправка из браузера", "Send from a browser"), tr("пока никого", "nobody yet")) { SendSettings.explain(act) }
+        if (devices.isEmpty()) out += Row.Action(Str.s(R.string.send_from_a_browser), Str.s(R.string.settings_nobody_yet)) { SendSettings.explain(act) }
         for (dev in devices) out += Row.Action(dev.client, SendSettings.connected(dev)) { SendSettings.confirmRemove(act, dev) { reload() } }
         return out
     }
 
     /** Built-in TorrServer: the mode for Lampa (127.0.0.1:8090), its state and cache. */
     private fun torrserver(): List<Row> {
-        if (!TorrEngine.isAvailable(act)) return listOf(Row.Action(tr("Встроенный TorrServer", "Built-in TorrServer"), tr("нет в этой сборке", "not in this build")) {})
+        if (!TorrEngine.isAvailable(act)) return listOf(Row.Action(Str.s(R.string.built_in_torrserver), Str.s(R.string.settings_not_in_this_build)) {})
         return listOf(
-            Row.Flag(tr("TorrServer для Лампы и других приложений", "TorrServer for Lampa and other apps"), { TorrSettings.shared(act) }) { on ->
+            Row.Flag(Str.s(R.string.settings_torrserver_for_lampa_and_other), { TorrSettings.shared(act) }) { on ->
                 TorrSettings.setShared(act, on)
                 if (on) TorrService.hold(act, TorrService.SHARED) else TorrService.release(act, TorrService.SHARED)
                 list.postDelayed({ if (tabs[tab].id == "torrserver") reload() }, 3000)
             },
-            Row.Action(tr("Состояние", "Status"), torrStatus()) { reload() },
-            Row.Action(tr("Адрес для Лампы", "Address for Lampa"), "127.0.0.1:${TorrEngine.SHARED_PORT}") {},
-            Row.Action(tr("Кэш", "Cache"), cacheLabel(TorrSettings.cacheMb(act)), CACHE_KEY) { pickCache() },
-            Row.Action(tr("Версия", "Version"), "TorrServer ${BuildConfig.TORRSERVER}, GPL 3.0") {},
+            Row.Action(Str.s(R.string.settings_status), torrStatus()) { reload() },
+            Row.Action(Str.s(R.string.settings_address_for_lampa), "127.0.0.1:${TorrEngine.SHARED_PORT}") {},
+            Row.Action(Str.s(R.string.settings_cache), cacheLabel(TorrSettings.cacheMb(act)), CACHE_KEY) { pickCache() },
+            Row.Action(Str.s(R.string.settings_version), "TorrServer ${BuildConfig.TORRSERVER}, GPL 3.0") {},
         )
     }
 
     private fun torrStatus(): String = when {
-        TorrEngine.isRunning -> tr("работает: 127.0.0.1:${TorrEngine.port}", "running: 127.0.0.1:${TorrEngine.port}")
-        TorrEngine.lastError != null -> tr("не запустился: ", "did not start: ") + TorrEngine.lastError
-        else -> tr("выключен", "off")
+        TorrEngine.isRunning -> Str.s(R.string.settings_torr_running, TorrEngine.port)
+        TorrEngine.lastError != null -> Str.s(R.string.settings_torr_did_not_start, TorrEngine.lastError)
+        else -> Str.s(R.string.settings_off)
     }
 
     private fun cacheLabel(mb: Int): String =
-        if (mb > 0) "$mb MB" else tr("авто, ", "auto, ") + "${TorrSettings.autoCacheMb(TorrSettings.totalRamMb(act))} MB"
+        if (mb > 0) Str.s(R.string.settings_cache_mb, mb) else Str.s(R.string.settings_cache_auto_mb, TorrSettings.autoCacheMb(TorrSettings.totalRamMb(act)))
 
     private fun pickCache() {
-        val opts = TorrSettings.CACHE_CHOICES.map { mb -> Option("$mb", cacheLabel(mb), cacheLabel(mb)) }
-        openSheet(CACHE_KEY, tr("Кэш", "Cache"), opts, "${TorrSettings.cacheMb(act)}") { v ->
+        val opts = TorrSettings.CACHE_CHOICES.map { mb -> Option("$mb", text = { cacheLabel(mb) }) }
+        openSheet(CACHE_KEY, Str.s(R.string.settings_cache), opts, "${TorrSettings.cacheMb(act)}") { v ->
             TorrSettings.setCacheMb(act, v.toInt())
             if (TorrEngine.isRunning) Thread { runCatching { TorrEngine.applySettings(act) } }.start()
         }
     }
 
     private fun about(): List<Row> = listOf(
-        Row.Action(tr("Версия", "Version"), BuildConfig.VERSION_NAME) {},
-        Row.Action(tr("Движок", "Engine"), "Media3 1.6.1") {},
-        Row.Action(tr("Лицензии", "Licences"), "Apache 2.0, LGPL 2.1, GPL 3.0") {},
-        Row.Action(tr("Сбросить настройки плеера", "Reset player settings"), null) { confirmReset() },
+        Row.Action(Str.s(R.string.settings_version), BuildConfig.VERSION_NAME) {},
+        Row.Action(Str.s(R.string.settings_engine), "Media3 1.6.1") {},
+        Row.Action(Str.s(R.string.settings_licences), "Apache 2.0, LGPL 2.1, GPL 3.0") {},
+        Row.Action(Str.s(R.string.settings_reset_row), null) { confirmReset() },
     )
 
     private fun reload() {
@@ -255,7 +253,7 @@ class SettingsPane(private val act: Activity) : Pane {
             isFocusable = true; isClickable = true
             id = View.generateViewId()
         }
-        val title = Ui.t(act, 24, 500, Ui.T1).apply { text = when (r) { is Row.Of -> if (ru) r.s.ru else r.s.en; else -> r.title } }
+        val title = Ui.t(act, 24, 500, Ui.T1).apply { text = when (r) { is Row.Of -> r.s.title; else -> r.title } }
         row.addView(title, Ui.linear(0, -2, 1f))
         val value = Ui.t(act, 22, 450, Ui.T2).apply { gravity = Gravity.END; maxWidth = p(320) }
         val left = ImageView(act)
@@ -283,7 +281,7 @@ class SettingsPane(private val act: Activity) : Pane {
             row.background = if (f) Ui.rounded(Ui.ACC, p(14).toFloat()) else null
             title.setTextColor(if (f) Ui.WHITE else Ui.T1)
             value.setTextColor(if (f) Ui.WHITE else Ui.T2)
-            value.text = when (r) { is Row.Of -> cfg.label(r.s, ru); is Row.Action -> r.value ?: ""; else -> "" }
+            value.text = when (r) { is Row.Of -> cfg.label(r.s); is Row.Action -> r.value ?: ""; else -> "" }
             val chev = if (f) Ui.WHITE else Ui.T3
             left.setImageDrawable(Ui.icon(act, R.drawable.ic_chevron_left, chev))
             right.setImageDrawable(Ui.icon(act, R.drawable.ic_chevron_right, chev))
@@ -354,7 +352,7 @@ class SettingsPane(private val act: Activity) : Pane {
     }
 
     // ── Choices, shown in place of the rows ──
-    private fun openSheet(c: Choice) = openSheet(c.key, if (ru) c.ru else c.en, c.options, cfg.string(c)) { cfg.set(c, it) }
+    private fun openSheet(c: Choice) = openSheet(c.key, c.title, c.options, cfg.string(c)) { cfg.set(c, it) }
 
     private fun openSheet(key: String, heading: String, options: List<Option>, cur: String, pick: (String) -> Unit) {
         sheetKey = key
@@ -379,7 +377,7 @@ class SettingsPane(private val act: Activity) : Pane {
                 isFocusable = true; isClickable = true
             }
             val dot = View(act)
-            val label = Ui.t(act, 24, if (sel) 600 else 500, Ui.T1, 2).apply { text = if (ru) o.ru else o.en }
+            val label = Ui.t(act, 24, if (sel) 600 else 500, Ui.T1, 2).apply { text = o.label }
             row.addView(dot, Ui.linear(p(26), p(26)).apply { rightMargin = p(16) })
             row.addView(label, Ui.linear(0, -2, 1f))
             fun paint() {
@@ -428,10 +426,10 @@ class SettingsPane(private val act: Activity) : Pane {
 
     private fun confirmReset() {
         AlertDialog.Builder(act, Ui.dialogTheme())
-            .setTitle(tr("Сбросить настройки плеера?", "Reset player settings?"))
-            .setMessage(tr("Все пункты вернутся к значениям по умолчанию.", "Every option goes back to its default."))
-            .setPositiveButton(tr("Сбросить", "Reset")) { _, _ -> cfg.reset(); showTab(tab); restyle() }
-            .setNegativeButton(tr("Отмена", "Cancel"), null)
+            .setTitle(Str.s(R.string.settings_reset_question))
+            .setMessage(Str.s(R.string.settings_every_option_goes_back_to))
+            .setPositiveButton(Str.s(R.string.settings_reset)) { _, _ -> cfg.reset(); showTab(tab); restyle() }
+            .setNegativeButton(Str.s(R.string.cancel), null)
             .show()
     }
 

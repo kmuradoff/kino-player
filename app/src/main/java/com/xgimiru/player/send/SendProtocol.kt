@@ -4,6 +4,8 @@ import com.xgimiru.player.StreamRequest
 import org.json.JSONException
 import org.json.JSONObject
 import java.util.Locale
+import com.xgimiru.player.R
+import com.xgimiru.player.ui.Str
 
 /**
  * «Отправить на Lumen Play»: разбор запросов от расширения браузера (docs/send-protocol.md).
@@ -100,7 +102,7 @@ object SendProtocol {
     /** POST /lumen/pair: имя браузера для экрана и списка устройств. Пустое тело допустимо. */
     fun parsePairStart(body: String): String {
         val o = if (body.isBlank()) JSONObject() else obj(body)
-        return cleanText(str(o, "client"), MAX_CLIENT) ?: "Браузер"
+        return cleanText(str(o, "client"), MAX_CLIENT) ?: Str.s(R.string.send_browser)
     }
 
     /** POST /lumen/pair/confirm: ровно четыре цифры. */

@@ -17,7 +17,8 @@ import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import com.xgimiru.player.ui.tr
+import com.xgimiru.player.R
+import com.xgimiru.player.ui.Str
 
 /**
  * Код подключения на экране поверх любого приложения. С разрешением «поверх других окон»
@@ -40,7 +41,7 @@ class PairCodeDisplay(ctx: Context) {
 
     fun show(code: String, client: String, ms: Long) = main.post {
         hideNow()
-        text = tr("Код для «$client»: $code", "Code for \"$client\": $code")
+        text = Str.s(R.string.pair_code_for, client, code)
         val overlay = Settings.canDrawOverlays(app) && runCatching { addOverlay(code, client) }.isSuccess
         if (!overlay) {
             notifyCode()
@@ -88,12 +89,12 @@ class PairCodeDisplay(ctx: Context) {
                 setColor(Color.argb(235, 18, 18, 22))
             }
             addView(TextView(app).apply {
-                text = tr("Отправить на Lumen Play", "Send to Lumen Play")
+                text = Str.s(R.string.pair_send_to_lumen_play)
                 textSize = 16f
                 setTextColor(Color.argb(200, 255, 255, 255))
             })
             addView(TextView(app).apply {
-                text = tr("Введите код в «$client»", "Enter the code in \"$client\"")
+                text = Str.s(R.string.pair_enter_the_code_in, client)
                 textSize = 18f
                 setTextColor(Color.WHITE)
                 setPadding(0, dp(4), 0, dp(6))
@@ -124,11 +125,11 @@ class PairCodeDisplay(ctx: Context) {
         val nm = app.getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CHANNEL) == null) {
             nm.createNotificationChannel(NotificationChannel(CHANNEL,
-                tr("Коды подключения браузера", "Browser connection codes"), NotificationManager.IMPORTANCE_HIGH))
+                Str.s(R.string.pair_browser_connection_codes), NotificationManager.IMPORTANCE_HIGH))
         }
         nm.notify(NOTIFICATION_ID, Notification.Builder(app, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_menu_share)
-            .setContentTitle(tr("Отправить на Lumen Play", "Send to Lumen Play"))
+            .setContentTitle(Str.s(R.string.pair_send_to_lumen_play))
             .setContentText(text)
             .setCategory(Notification.CATEGORY_MESSAGE)
             .setTimeoutAfter(Pairing.CODE_TTL_MS)

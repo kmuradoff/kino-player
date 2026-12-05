@@ -101,13 +101,47 @@ class PlayerSettingsTest {
     }
 
     @Test fun labelsReadLikeTheMenu() {
-        val s = Settings(MapStore())
-        assertEquals("10 с", s.label(K.SEEK_STEP, true))
-        assertEquals("Выкл.", s.label(K.TUNNELING, true))
-        s.set(K.SUB_DELAY, 1500)
-        assertEquals("+1,5 с", s.label(K.SUB_DELAY, true))
-        s.set(K.AUDIO_DELAY, -75)
-        assertEquals("\u221275 ms", s.label(K.AUDIO_DELAY, false))
+        val jvm = java.util.Locale.getDefault()
+        try {
+            val s = Settings(MapStore())
+            com.xgimiru.player.ui.TestStr.use("ru")
+            assertEquals("10 с", s.label(K.SEEK_STEP))
+            assertEquals("Выкл.", s.label(K.TUNNELING))
+            assertEquals("Как в системе", s.label(K.AUDIO_LANG))
+            s.set(K.SUB_DELAY, 1500)
+            assertEquals("+1,5 с", s.label(K.SUB_DELAY))
+            s.set(K.SUB_LANG, "de")
+            assertEquals("Немецкий", s.label(K.SUB_LANG))
+            com.xgimiru.player.ui.TestStr.use("en")
+            assertEquals("10 s", s.label(K.SEEK_STEP))
+            assertEquals("Off", s.label(K.TUNNELING))
+            assertEquals("+1.5 s", s.label(K.SUB_DELAY))
+            assertEquals("German", s.label(K.SUB_LANG))
+            assertEquals("Subtitle delay", K.SUB_DELAY.title)
+            assertEquals("Subtitles", Section.SUBTITLES.title)
+            s.set(K.AUDIO_DELAY, -75)
+            assertEquals("\u221275 ms", s.label(K.AUDIO_DELAY))
+            assertEquals("2 %", K.SUB_POSITION.option("2").label)
+            assertEquals("UTF-8", K.SUB_ENCODING.option("UTF-8").label)
+        } finally {
+            java.util.Locale.setDefault(jvm)
+        }
+    }
+
+    @Test fun everySettingAndOptionHasATextInBothLanguages() {
+        val jvm = java.util.Locale.getDefault()
+        try {
+            for (lang in listOf("en", "ru")) {
+                com.xgimiru.player.ui.TestStr.use(lang)
+                for (x in K.ALL) {
+                    assertTrue("${x.key} $lang", x.title.isNotBlank())
+                    if (x is Choice) x.options.forEach { assertTrue("${x.key}.${it.value} $lang", it.label.isNotBlank()) }
+                }
+                Section.values().forEach { assertTrue(it.title.isNotBlank()) }
+            }
+        } finally {
+            java.util.Locale.setDefault(jvm)
+        }
     }
 
     @Test fun everyKeyIsUnique() {

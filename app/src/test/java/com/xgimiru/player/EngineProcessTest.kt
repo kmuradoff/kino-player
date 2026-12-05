@@ -9,14 +9,13 @@ import org.junit.Test
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
-import java.util.Locale
 
 /** Start and stop of the built-in TorrServer process, with /bin/sh programs standing in for the engine. */
 class EngineProcessTest {
     private lateinit var dir: File
 
     @Before fun setUp() {
-        Locale.setDefault(Locale.ENGLISH)
+        com.xgimiru.player.ui.TestStr.use("en")
         dir = Files.createTempDirectory("engine").toFile()
     }
 

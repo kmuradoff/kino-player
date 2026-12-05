@@ -88,8 +88,11 @@ class SendProtocolTest {
 
     @Test fun pairBodies() {
         assertEquals("Chrome на ноутбуке", SendProtocol.parsePairStart("""{"client":" Chrome на ноутбуке\n"}"""))
-        assertEquals("Браузер", SendProtocol.parsePairStart(""))
+        com.xgimiru.player.ui.TestStr.use("en")
+        assertEquals("Browser", SendProtocol.parsePairStart(""))
+        com.xgimiru.player.ui.TestStr.use("ru")
         assertEquals("Браузер", SendProtocol.parsePairStart("""{"client":"  "}"""))
+        java.util.Locale.setDefault(java.util.Locale.ENGLISH)
         assertEquals(SendProtocol.MAX_CLIENT, SendProtocol.parsePairStart("""{"client":"${"x".repeat(100)}"}""").length)
         assertEquals("0042", SendProtocol.parsePairConfirm("""{"code":"0042"}"""))
         for (b in listOf("""{"code":"42"}""", """{"code":1234}""", """{"code":"12a4"}""", """{"code":"12345"}""", "{}")) {
