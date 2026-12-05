@@ -26,7 +26,10 @@ Lumen Play это простой видеоплеер для Android TV, кот�
 - **Продолжить просмотр**: на главном экране и в лаунчере (Lumen Home, Google TV). Для файлов с понятным
   названием фильма или сериала лаунчер получает фон из TMDB, иначе кадр из видео.
 - **Движок Media3** (ExoPlayer) играет всё, что может, на аппаратных декодерах, включая 4K HDR и Dolby Vision,
-  и папки SMB. libVLC берёт только NFS, FTP, SFTP и старые форматы, которые Media3 не открывает.
+  и папки SMB. libVLC берёт только NFS, FTP, SFTP и старые форматы, которые Media3 не открывает. Dolby Vision
+  не уходит в libVLC из-за Dolby Vision: если не справился декодер DV, фильм снова играет в Media3 без него
+  (профили 7 и 8 как HDR10, профиль 5 через свой рендер). libVLC берёт такой файл, только если не справился и
+  обычный декодер HEVC (libVLC показывает ту же основу HDR10). Профиль 5 в libVLC не уходит никогда.
 - **Настройки плеера, как в Kodi.**
   - Видео: декодер (аппаратный, программный), туннельный режим, Dolby Vision 5 (SDR или HDR10),
     масштаб, соотношение сторон, продолжение с места остановки, шаг перемотки и
@@ -80,7 +83,10 @@ Lumen Play is a plain video player for Android TV that we use on projectors runn
   through the built-in TorrServer. .torrent files also show up in the folders of a USB stick.
 - **Continue watching** on the home screen and in the launcher, with a TMDB backdrop for recognisable titles.
 - **Media3 engine** for everything it can play on the hardware decoders, 4K HDR, Dolby Vision and SMB folders
-  included. libVLC only for NFS, FTP, SFTP and legacy formats Media3 refuses.
+  included. libVLC only for NFS, FTP, SFTP and legacy formats Media3 refuses. Dolby Vision never
+  goes to libVLC because of Dolby Vision: when the DV decoder fails, the film plays again on Media3 without it
+  (profiles 7 and 8 as HDR10, profile 5 through our own render). libVLC takes such a file only when the plain HEVC
+  decoder fails as well (libVLC shows the same HDR10 base layer). Profile 5 never goes to libVLC.
 - **Kodi-style player settings**: video (decoder, tunnelling, zoom, aspect, resume, seek steps,
   speed), audio (language, passthrough per format, downmix, delay, boost, night mode), subtitles (when to show,
   external files, character set detection incl. Windows-1251, size, colour, background, edge, position, delay)

@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
+import android.util.Log
 import android.view.Surface
 import android.view.SurfaceControl
 import android.view.SurfaceHolder
@@ -40,6 +41,8 @@ class DoviRenderer(
     private val output: SurfaceView,
     private val store: DoviStore,
     private val hdrOut: Boolean,
+    /** The render cannot start on this device (a shader its GPU refuses): called on the main thread. */
+    private val onFailure: (Throwable) -> Unit = {},
     private val onInputSurface: (Surface) -> Unit,
 ) : VideoFrameMetadataListener, SurfaceHolder.Callback {
 
@@ -79,7 +82,15 @@ class DoviRenderer(
                 SurfaceControl.Transaction().setDataSpace(output.surfaceControl, DataSpace.DATASPACE_BT2020_PQ).apply()
             }
         }
-        gl.post { setup(holder.surface) }
+        gl.post {
+            // a GPU without what the shader needs (GL_EXT_YUV_target) must not take the whole app down
+            try {
+                setup(holder.surface)
+            } catch (t: Throwable) {
+                Log.w("DoviRenderer", "setup: $t")
+                main.post { onFailure(t) }
+            }
+        }
     }
 
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
