@@ -10,6 +10,7 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.os.Build
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.DecelerateInterpolator
@@ -44,7 +45,8 @@ class ProgressView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? 
     private val rect = RectF()
     private val path = Path()
 
-    init { setLayerType(LAYER_TYPE_SOFTWARE, null) }   // тень у точки
+    // Тень у точки: до API 28 setShadowLayer рисуется только в программном слое, с 28 его рисует GPU
+    init { if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) setLayerType(LAYER_TYPE_SOFTWARE, null) }
 
     fun update(duration: Long, position: Long, buffered: Long, scrub: Long?) {
         this.duration = duration; this.position = position; this.buffered = buffered; this.scrub = scrub
