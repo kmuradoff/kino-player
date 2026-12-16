@@ -9,13 +9,15 @@ import android.provider.Settings
 import java.util.UUID
 import com.xgimiru.player.R
 import com.xgimiru.player.ui.Str
+import com.xgimiru.player.Receivers
 
 /** Настройка «Трансляция с телефона» (DLNA) и постоянный идентификатор устройства. */
 object DlnaSettings {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("dlna", Context.MODE_PRIVATE)
 
-    fun enabled(ctx: Context) = prefs(ctx).getBoolean("enabled", true)
+    /** Off until the user turns it on (2.0.3: nothing listens on the network by default). */
+    fun enabled(ctx: Context) = prefs(ctx).getBoolean("enabled", Receivers.DLNA_DEFAULT)
 
     fun setEnabled(ctx: Context, on: Boolean) {
         prefs(ctx).edit().putBoolean("enabled", on).apply()

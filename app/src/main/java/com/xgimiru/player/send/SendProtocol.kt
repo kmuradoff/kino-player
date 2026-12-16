@@ -16,7 +16,11 @@ import com.xgimiru.player.ui.Str
  * заголовки из интента ([StreamRequest.headers]).
  */
 object SendProtocol {
-    const val PORT = 8765
+    /**
+     * TCP port of the receiver. Not 8765 since 2.0.3: Lumen OS modules serve their web pages on 8761 to 8765 (the
+     * EDID info module takes 8765), so the second one to start lost the port. 8792 is no Lumen OS listener.
+     */
+    const val PORT = 8792
     const val SERVICE_TYPE = "_lumenplay._tcp"
 
     const val MAX_BODY = 64 * 1024

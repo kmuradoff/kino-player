@@ -19,12 +19,15 @@ import android.os.Build
 import android.os.IBinder
 import com.xgimiru.player.SettingsActivity
 import com.xgimiru.player.send.SendServer
+import com.xgimiru.player.send.SendSettings
+import com.xgimiru.player.Receivers
 import com.xgimiru.player.R
 import com.xgimiru.player.ui.Str
 
 /**
  * Служба переднего плана для приёма видео по сети, запускается при включении устройства, после
- * обновления Lumen Play и при его открытии. Всегда держит приёмник «Отправить на Lumen Play» ([SendServer], порт 8765)
+ * обновления Lumen Play и при его открытии, только пока включён хотя бы один приёмник ([Receivers]): приёмник
+ * «Отправить на Lumen Play» ([SendServer], порт 8792, если он включён: [SendSettings])
  * и, если настройка включена ([DlnaSettings]), DLNA-рендерер ([Renderer]). Пока рендерер работает,
  * держит MulticastLock (иначе Wi-Fi отбрасывает поиск SSDP) и следит за сменой сети.
  */
@@ -37,6 +40,10 @@ class DlnaService : Service() {
         /** Поднять службу и включить или выключить рендерер по настройке. Можно звать из главного потока. */
         fun sync(ctx: Context) {
             val app = ctx.applicationContext
+            if (!Receivers.serviceRuns(DlnaSettings.enabled(app), SendSettings.enabled(app))) {
+                runCatching { app.stopService(Intent(app, DlnaService::class.java)) }
+                return
+            }
             runCatching { app.startForegroundService(Intent(app, DlnaService::class.java)) }
         }
     }
@@ -49,7 +56,6 @@ class DlnaService : Service() {
     override fun onCreate() {
         super.onCreate()
         goForeground()
-        send = SendServer(applicationContext).also { it.start() }
         applyDlna()
     }
 
@@ -62,6 +68,13 @@ class DlnaService : Service() {
     /** Рендерер по настройке: включили в настройках, поднять; выключили, остановить. */
     private fun applyDlna() {
         if (DlnaSettings.enabled(this)) startRenderer() else stopRenderer()
+        if (SendSettings.enabled(this)) {
+            if (send == null) send = SendServer(applicationContext).also { it.start() }
+        } else {
+            send?.stop()
+            send = null
+        }
+        if (!Receivers.serviceRuns(DlnaSettings.enabled(this), SendSettings.enabled(this))) stopSelf()
     }
 
     private fun startRenderer() {

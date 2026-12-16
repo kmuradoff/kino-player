@@ -2,7 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
@@ -147,8 +146,6 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|navigation|smallestScreenSize|uiMode"
             android:theme="@style/Kino.Player" />
 
-        <!-- the system installer's answer to a Lumen Play update (Updater) -->
-        <receiver android:name=".Updater$Done" android:exported="false" />
         <!-- "Continue watching" pictures (read only, files/art only) -->
         <provider android:name=".Art" android:authorities="com.xgimiru.player.art" android:exported="true" />
     </application>
