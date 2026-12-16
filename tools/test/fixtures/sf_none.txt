@@ -1,0 +1,15 @@
+Display 4627014146675823360 (active) HWC layers:
+------------------------------------------------------------------------------------------------------------------------------------------------------
+ Layer name
+           Z |  Window Type |  Comp Type |  Transform |   Disp Frame (LTRB) |          Source Crop (LTRB) |     Frame Rate (Explicit) (Seamlessness) [Focused]
+------------------------------------------------------------------------------------------------------------------------------------------------------
+ SurfaceView[com.xgimi.home/com.xgimi.home.Main](BLAST)#3
+  rel      0 |            0 |     DEVICE |          0 |    0    0 1920 1080 |    0.0    0.0 1920.0 1080.0 | 24.00 Hz ExactOrMultiple      OnlySeamless    [*]
+------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Planner is disabled
+h/w composer state:
+ Visible/Damage Region
+ SurfaceView[com.xgimi.home/com.xgimi.home.Main](BLAST)#3
+ Mem type : IOMMU_MEMORY Visible Region : [0, 0, 1920, 1080]  Damage Region : none
+     9 |      0 |  Device(MM) |      NONE |    0    0 1920 1080 |    0.0    0.0 1920.0 1080.0 | 1.0 |          NONE | N[N] |  N | YCRCB_420_SP | 0xb40000700199b2f0 |    -1 |

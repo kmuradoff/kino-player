@@ -147,6 +147,8 @@ class ExoEngine(private val ctx: Context, private val host: FrameLayout, private
     private var mimeHint: String? = null
 
     init {
+        // the previous engine (an activity still finishing, a second player) gives its decoder and layer back first
+        VideoSlot.claim(this) { release() }
         val renderers = Renderers()
         val load = DefaultLoadControl.Builder()
             .setBufferDurationsMs(20_000, 50_000, 2_000, 5_000)
@@ -434,7 +436,12 @@ class ExoEngine(private val ctx: Context, private val host: FrameLayout, private
         }
     }
 
+    private var released = false
+
     override fun release() {
+        if (released) return
+        released = true
+        VideoSlot.drop(this)
         main.removeCallbacks(pump)
         main.removeCallbacks(reopenTimeout)
         runCatching { output.release() }
