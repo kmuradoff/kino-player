@@ -1,0 +1,11 @@
+Lumen Play 2.0.3
+
+HDR, Dolby Vision и настройки картинки теперь включаются каждый раз, когда видео открывают снова или присылают из другого приложения. Раньше в этом случае картинка иногда шла без них.
+Трансляция с телефона (DLNA) и отправка из браузера выключены, пока вы не включите их в Настройки > Трансляция.
+Отправка из браузера теперь идёт на порт 8792. Для Lumen Play с 1.3 по 2.0.2 введите в расширении адрес с портом 8765.
+Lumen Play больше не обновляется сам. На Lumen OS обновления приходят через Lumen Store, на других системах ставьте новую версию со страницы релизов.
+
+HDR, Dolby Vision and picture settings now apply every time a video is opened again or sent from another app. Before, such a video sometimes played without them.
+Casting from a phone (DLNA) and Send from a browser are off until you turn them on in Settings > Casting.
+Send from a browser now uses port 8792. For Lumen Play 1.3 to 2.0.2, type the address with port 8765 in the extension.
+Lumen Play no longer updates itself. On Lumen OS, updates come through Lumen Store. On other systems, install the new version from the releases page.
