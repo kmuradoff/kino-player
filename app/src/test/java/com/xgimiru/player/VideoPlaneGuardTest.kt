@@ -76,4 +76,16 @@ class VideoPlaneGuardTest {
         assertTrue(layouts.toString(), layouts.isEmpty())
         assertTrue(code("ExoEngine.kt").contains("PlayerView(ctx)"))
     }
+
+    @Test fun theDecoderStartsOnlyOnceTheVideoSurfaceExists() {
+        // MStar decoders bind the video plane only to the surface they are configured with; Media3 configures a
+        // placeholder surface when the player is prepared before the SurfaceView has one (docs/video-plane.md)
+        val c = code("ExoEngine.kt")
+        assertEquals("the only prepare() is the one behind the gate", 1, Regex("""\bplayer\.prepare\(\)""").findAll(c).count())
+        val open = body(c, "override fun open(uri: Uri")
+        assertTrue("prepare() must sit inside gate.open", open.indexOf("gate.open(") in 0 until open.indexOf("player.prepare()"))
+        assertTrue("the SurfaceView callback must release the gate", c.contains("gate.surfaceCreated()"))
+        val rel = body(c, "override fun release()")
+        assertTrue("release must cancel a waiting start", rel.contains("gate.cancel()"))
+    }
 }

@@ -16,6 +16,7 @@
 # Environment:
 #   PKG       package of the player (default com.xgimiru.player)
 #   FILE      scenario clip: file:///sdcard/Download/x.mp4 or an http(s) link (the scenario argument)
+#   FILE2     optional second clip: `again` then opens it over the playing player (a new file in the same engine)
 #   HDR_CMD   optional command that prints the unit's HDR type as a number (HDR/DV clips need it > 0), e.g. a vendor
 #             service call wrapped in a shell function; without it only the layer is checked
 #   HOME_RE   focus pattern of the launcher (default 'Launcher|Home'); the scenario only starts from it or from the player
@@ -23,7 +24,8 @@
 #
 # Scenario modes per round (cycled): plain = HOME, force-stop, wait for the codec to go, normal start (the
 # reference that always worked); clear-task = start over the playing player with --activity-clear-task (the case
-# that used to give CLIENT); again = the same start without flags over the playing player (onNewIntent).
+# that used to give CLIENT); again = the same start without flags over the playing player (onNewIntent). `again` keeps
+# the player window and its SurfaceView, so with one clip it only re-reads what the start before it left behind.
 # Every reading prints one line `round=N mode=M video_layer=X hdrType=Y verdict=PASS|FAIL`; exit code 1 if any FAIL.
 #
 # SAFETY: the scenario sends keys, starts and force-stops the player. Run it only on a unit whose owner agreed, with
@@ -78,8 +80,9 @@ mime_of() {
     case "$1" in *.mkv) echo video/x-matroska ;; *.m3u8) echo application/x-mpegURL ;; *) echo video/mp4 ;; esac
 }
 
-start() { # extra flags in $1
-    am start -a android.intent.action.VIEW -d "$FILE" -t "$(mime_of "$FILE")" -n "$PKG/.PlayerActivity" $1 >/dev/null 2>&1
+start() { # extra flags in $1, clip in $2 (default FILE)
+    f=${2:-$FILE}
+    am start -a android.intent.action.VIEW -d "$f" -t "$(mime_of "$f")" -n "$PKG/.PlayerActivity" $1 >/dev/null 2>&1
 }
 
 wait_no_codec() {
@@ -113,7 +116,7 @@ scenario() {
                 am force-stop "$PKG"; wait_no_codec; sleep 1
                 start "" ;;
             clear-task) start "--activity-clear-task" ;;
-            again) start "" ;;
+            again) start "" "${FILE2:-$FILE}" ;;
         esac
         reading $i $mode || fails=$((fails + 1))
         i=$((i + 1))

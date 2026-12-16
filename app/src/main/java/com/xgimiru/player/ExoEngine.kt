@@ -36,6 +36,7 @@ import androidx.media3.ui.PlayerView
 import androidx.media3.ui.SubtitleView
 import android.os.Handler
 import android.os.Looper
+import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
 import androidx.media3.common.VideoSize
@@ -136,6 +137,13 @@ class ExoEngine(private val ctx: Context, private val host: FrameLayout, private
     private val player: ExoPlayer
 
     /**
+     * The decoder is configured only when the video surface exists (see [SurfaceGate]): with a placeholder
+     * surface the MStar decoder never gets the video plane and the picture is drawn by the GPU (`CLIENT`).
+     */
+    private val gate = SurfaceGate()
+    private val gateTimeout = Runnable { gate.timeout() }
+
+    /**
      * HTTP для всего: файл, манифест HLS/DASH, сегменты, ключи, внешние субтитры. Заголовки из интента
      * ([setRequest]) кладутся сюда до [open]; источники данных берут их при каждом запросе.
      */
@@ -170,6 +178,11 @@ class ExoEngine(private val ctx: Context, private val host: FrameLayout, private
             if (FrameRateHook.active()) C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_ONLY_IF_SEAMLESS else C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF)
         view.player = player
         host.addView(view, FrameLayout.LayoutParams(-1, -1))
+        (view.videoSurfaceView as? SurfaceView)?.holder?.addCallback(object : SurfaceHolder.Callback {
+            override fun surfaceCreated(holder: SurfaceHolder) { main.removeCallbacks(gateTimeout); gate.surfaceCreated() }
+            override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) = Unit
+            override fun surfaceDestroyed(holder: SurfaceHolder) = Unit
+        })
         host.addView(subView, FrameLayout.LayoutParams(-1, -1))
         applyEffects()
         dovi.onActivated = {
@@ -286,8 +299,12 @@ class ExoEngine(private val ctx: Context, private val host: FrameLayout, private
             val item = MediaItem.Builder().setUri(uri).setSubtitleConfigurations(subConfigs)
             StreamRequest.streamMime(mimeHint, uri.path, uri.query)?.let { item.setMimeType(it) }
             player.setMediaItem(item.build(), startMs)
-            player.prepare()
             player.play()
+            // prepare() starts the decoder: only once the video surface exists, one main-loop turn after the
+            // surface callbacks (Media3 hands the surface to the renderer in its own callback first)
+            main.removeCallbacks(gateTimeout)
+            gate.open(surfaceReady()) { main.post { if (!released) player.prepare() } }
+            if (gate.waiting) main.postDelayed(gateTimeout, SURFACE_WAIT_MS)
         } catch (e: Exception) {
             failOpen(e)
         } catch (e: LinkageError) {
@@ -321,6 +338,12 @@ class ExoEngine(private val ctx: Context, private val host: FrameLayout, private
 
     override fun liftSubtitles(px: Int) {
         subView.animate().translationY(-px.toFloat()).setDuration(220).start()
+    }
+
+    /** The PlayerView's SurfaceView has a valid surface (no SurfaceView to wait for counts as ready). */
+    private fun surfaceReady(): Boolean {
+        val sv = view.videoSurfaceView as? SurfaceView ?: return true
+        return sv.holder.surface.isValid
     }
 
     override fun play() = player.play()
@@ -441,6 +464,8 @@ class ExoEngine(private val ctx: Context, private val host: FrameLayout, private
     override fun release() {
         if (released) return
         released = true
+        gate.cancel()
+        main.removeCallbacks(gateTimeout)
         VideoSlot.drop(this)
         main.removeCallbacks(pump)
         main.removeCallbacks(reopenTimeout)
@@ -657,6 +682,8 @@ class ExoEngine(private val ctx: Context, private val host: FrameLayout, private
 
     companion object {
         val DV5_MESSAGE: String get() = Str.s(R.string.engine_dv5_message)
+        /** Longest wait for the video surface before the decoder starts without it (a window that is not shown). */
+        const val SURFACE_WAIT_MS = 2_000L
     }
 
     // ── Подписи ──────────────────────────────────────────────────────────────
