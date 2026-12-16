@@ -191,8 +191,9 @@ class SettingsPane(private val act: Activity) : Pane {
                 runCatching { act.startActivity(i) }
             }
         }
+        out += Row.Flag(Str.s(R.string.send_from_a_browser), { SendSettings.enabled(act) }) { SendSettings.setEnabled(act, it) }
         val devices = SendSettings.devices(act)
-        if (devices.isEmpty()) out += Row.Action(Str.s(R.string.send_from_a_browser), Str.s(R.string.settings_nobody_yet)) { SendSettings.explain(act) }
+        if (SendSettings.enabled(act) && devices.isEmpty()) out += Row.Action(Str.s(R.string.send_from_a_browser), Str.s(R.string.settings_nobody_yet)) { SendSettings.explain(act) }
         for (dev in devices) out += Row.Action(dev.client, SendSettings.connected(dev)) { SendSettings.confirmRemove(act, dev) { reload() } }
         return out
     }

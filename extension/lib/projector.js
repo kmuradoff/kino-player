@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
 
-  const PORT = 8765;
+  const PORT = 8792;
   const STORE_KEY = 'projector';
 
   /** Ошибка запроса с кодом: unreachable, unauthorized, bad_code, no_pairing, locked, bad_request, http. */
@@ -18,7 +18,7 @@
   }
 
   /**
-   * "192.168.1.50", "192.168.1.50:8765" или "http://192.168.1.50:8765/" -> "http://192.168.1.50:8765".
+   * "192.168.1.50", "192.168.1.50:8792" или "http://192.168.1.50:8792/" -> "http://192.168.1.50:8792".
    * null, если адрес не похож на адрес в сети.
    */
   function baseUrl(address) {

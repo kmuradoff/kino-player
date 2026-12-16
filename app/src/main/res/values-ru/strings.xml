@@ -50,8 +50,6 @@
     <string name="history">История</string>
     <string name="main_add_a_folder">Добавить папку</string>
     <string name="main_continue">Продолжить</string>
-    <string name="main_downloading_version">Скачиваю версию %1$s…</string>
-    <string name="main_downloading_version_pct">Скачиваю версию %1$s: %2$s%%</string>
     <string name="main_files">Файлы</string>
     <string name="main_name_for_example_nas">Название, например NAS</string>
     <string name="main_network">Сеть</string>
@@ -62,10 +60,8 @@
     <string name="main_share_address_hint">Адрес: 192.168.1.10/films или nfs://nas/video</string>
     <string name="main_sign_in_button">Войти</string>
     <string name="main_sign_in_title">Вход</string>
-    <string name="main_update_failed_ok_to_retry">Не получилось обновить: %1$s. OK: ещё раз</string>
     <string name="main_user_name">Имя пользователя</string>
     <string name="main_user_name_if_needed">Имя пользователя (если нужно)</string>
-    <string name="main_version_is_available_ok_to">Есть версия %1$s. OK: обновить</string>
     <string name="net_server_answered">сервер ответил %1$s</string>
     <string name="net_too_many_redirects">слишком много перенаправлений</string>
     <string name="network_folder">Папка в сети</string>

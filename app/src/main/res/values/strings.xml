@@ -52,8 +52,6 @@
     <string name="history">History</string>
     <string name="main_add_a_folder">Add a folder</string>
     <string name="main_continue">Continue</string>
-    <string name="main_downloading_version">Downloading version %1$s…</string>
-    <string name="main_downloading_version_pct">Downloading version %1$s: %2$s%%</string>
     <string name="main_files">Files</string>
     <string name="main_name_for_example_nas">Name, for example NAS</string>
     <string name="main_network">Network</string>
@@ -64,10 +62,8 @@
     <string name="main_share_address_hint">Address: 192.168.1.10/films or nfs://nas/video</string>
     <string name="main_sign_in_button">Sign in</string>
     <string name="main_sign_in_title">Sign in</string>
-    <string name="main_update_failed_ok_to_retry">Update failed: %1$s. OK to retry</string>
     <string name="main_user_name">User name</string>
     <string name="main_user_name_if_needed">User name (if needed)</string>
-    <string name="main_version_is_available_ok_to">Version %1$s is available. OK to update</string>
     <string name="net_server_answered">server answered %1$s</string>
     <string name="net_too_many_redirects">too many redirects</string>
     <string name="network_folder">Network folder</string>

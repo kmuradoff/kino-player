@@ -31,7 +31,11 @@ class VlcEngine(ctx: Context, private val host: FrameLayout, private val listene
     private var subCharset: String? = null
     private var started = false
 
+    private var released = false
+
     init {
+        // the previous engine (an activity still finishing, a second player) gives its decoder and layer back first
+        VideoSlot.claim(this) { release() }
         host.addView(layout, FrameLayout.LayoutParams(-1, -1))
         player.attachViews(layout, null, true, false)
         player.setEventListener { e ->
@@ -193,6 +197,9 @@ class VlcEngine(ctx: Context, private val host: FrameLayout, private val listene
     override fun setSubtitleDelay(ms: Int) { subDelayMs = ms; player.setSpuDelay(ms * 1000L) }
 
     override fun release() {
+        if (released) return
+        released = true
+        VideoSlot.drop(this)
         player.setEventListener(null)
         player.stop()
         player.detachViews()

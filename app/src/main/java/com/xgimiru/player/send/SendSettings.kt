@@ -37,8 +37,18 @@ class PrefsTokenStore(ctx: Context) : TokenStore {
     }
 }
 
-/** Browsers allowed to send videos, for the Casting page of the settings. */
+/** The receiver for browsers (on or off) and the browsers allowed to send videos, for the Casting page. */
 object SendSettings {
+
+    private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences("send", Context.MODE_PRIVATE)
+
+    /** Off until the user turns it on (2.0.3: nothing listens on the network by default). */
+    fun enabled(ctx: Context) = prefs(ctx).getBoolean("enabled", com.xgimiru.player.Receivers.SEND_DEFAULT)
+
+    fun setEnabled(ctx: Context, on: Boolean) {
+        prefs(ctx).edit().putBoolean("enabled", on).apply()
+        com.xgimiru.player.dlna.DlnaService.sync(ctx)
+    }
 
     fun devices(ctx: Context): List<Device> = PrefsTokenStore(ctx).list().sortedByDescending { it.created }
 

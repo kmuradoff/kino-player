@@ -153,6 +153,19 @@ open class PlayerActivity : Activity(), Engine.Listener, PlayerBridge.Controls {
      */
     private var stoppedAt: Long? = null
 
+    override fun onPause() {
+        super.onPause()
+        // A player that is going away gives the decoder and the video layer back now, not in onDestroy: the
+        // activity that replaces it (`am start --activity-clear-task`, a send from another app) starts its own
+        // decoder while this one is still waiting for onDestroy, and the display composer then puts the new
+        // video on the GPU instead of the video plane (no vendor picture pipeline, no Dolby Vision).
+        if (isFinishing) {
+            save()
+            engine?.release()
+            engine = null
+        }
+    }
+
     override fun onStop() {
         super.onStop()
         save()

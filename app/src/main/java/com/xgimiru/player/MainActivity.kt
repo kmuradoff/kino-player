@@ -51,15 +51,12 @@ import com.xgimiru.player.ui.Str
 class MainActivity : Activity(), Nav {
     private lateinit var rail: Rail
     private lateinit var content: FrameLayout
-    private lateinit var update: TextView
     private val panes = HashMap<String, Pane>()
     private var current = "cont"
     private val handler = Handler(Looper.getMainLooper())
     private var vlc: LibVLC? = null
     private var discovery: MediaBrowser? = null
     private val found = LinkedHashMap<String, String>()   // server link -> name, found on the network
-    private var updateInfo: Updater.Info? = null
-    private var updating = false
     private var resumed = false
 
     private val mounts = object : BroadcastReceiver() {
@@ -80,8 +77,6 @@ class MainActivity : Activity(), Nav {
         root.addView(content, Ui.frame(-1, -1).apply { leftMargin = Ui.px(this@MainActivity, 432) })
         rail = Rail(this) { open(it) }
         root.addView(rail, Ui.frame(Ui.px(this, 432), -1))
-        update = Ui.pill(this, "") { startUpdate() }.apply { visibility = View.GONE }
-        root.addView(update, Ui.frame(-2, -2, Gravity.END).apply { topMargin = Ui.px(this@MainActivity, 40); rightMargin = Ui.px(this@MainActivity, 56) })
         setContentView(root)
         intent.getStringExtra("section")?.let { SettingsPane.pending = it to intent.getStringExtra("focus") }
         current = savedInstanceState?.getString("place") ?: intent.getStringExtra("open") ?: "cont"
@@ -299,13 +294,9 @@ class MainActivity : Activity(), Nav {
         if (resumed) panes[current]?.onShow()
         resumed = true
         startDiscovery()
-        // for a desk test: am start ... --es update_url http://127.0.0.1:PORT/kino-update.json
-        val testUrl = intent.getStringExtra("update_url")
-        if (testUrl != null) Updater.setTestUrl(this, testUrl)
-        if (!updating) Updater.check(this, testUrl != null) { showUpdate(it) }
         // TorrServer for Lampa (127.0.0.1:8090) runs all the time when that mode is on
         if (TorrSettings.shared(this)) TorrService.hold(this, TorrService.SHARED)
-        // DLNA and browser send: Lumen Play is visible to phones as a TV (unless switched off in the settings)
+        // DLNA and browser send: Lumen Play is visible to phones as a TV only while switched on in the settings
         com.xgimiru.player.dlna.DlnaService.sync(this)
     }
 
@@ -344,26 +335,6 @@ class MainActivity : Activity(), Nav {
     @Deprecated("Deprecated in Java")
     override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, res: IntArray) {
         if (code == REQ) { refreshRail(); panes[current]?.onShow() }
-    }
-
-    private fun showUpdate(i: Updater.Info?) {
-        updateInfo = i
-        if (i == null) { update.visibility = View.GONE; return }
-        update.text = Str.s(R.string.main_version_is_available_ok_to, i.versionName)
-        update.visibility = View.VISIBLE
-    }
-
-    private fun startUpdate() {
-        val i = updateInfo ?: return
-        if (updating) return
-        updating = true
-        update.text = Str.s(R.string.main_downloading_version, i.versionName)
-        Updater.install(this, i,
-            progress = { update.text = Str.s(R.string.main_downloading_version_pct, i.versionName, it) },
-            fail = {
-                updating = false
-                update.text = Str.s(R.string.main_update_failed_ok_to_retry, it)
-            })
     }
 
     private companion object { const val REQ = 41 }
